@@ -1,6 +1,6 @@
 "use client";
 
-import { CurvedText } from "../CurvedText";
+import { BottomText } from "../BottomText";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bloom } from "../Bloom";
@@ -34,7 +34,7 @@ export function HowIThink({ label, steps }: { label: string; steps: { question: 
         <p>{s.line}</p>
       </div>
       <div key={i} className="fade-up absolute inset-0">
-        <CurvedText title={label} text={`${s.question} ${s.line}`} />
+        <BottomText title={label} text={`${s.question} ${s.line}`} />
       </div>
     </section>
   );

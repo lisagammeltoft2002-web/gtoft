@@ -291,7 +291,7 @@ function Cursor() {
       <svg data-cursor-art="" width="17" height="22" viewBox="0 0 17 22" style={{ transformOrigin: "1px 1px", display: "block" }}>
         <path
           d="M1.5 1.5v16.2l4.1-3.9 2.9 6.4 2.9-1.3-2.8-6.2h5.7z"
-          fill="#141a28"
+          fill="#1c1b19"
           stroke="#fff"
           strokeWidth="1.4"
           strokeLinejoin="round"

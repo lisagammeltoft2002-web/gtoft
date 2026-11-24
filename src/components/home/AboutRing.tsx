@@ -16,8 +16,8 @@ import { Glide, TUNE, driftPx } from "./rail/glide";
    (or tap outside, or press Escape) and it sinks back into its place in the ring, wherever
    the ring has turned to by then. For now the circles are plain black. */
 
-const TILT_X = 54; // deg, lean back
-const TILT_Y = -14; // deg, and a little to the left
+const TILT_X = 40; // deg, lean back (less than it was, so the cards and their words read)
+const TILT_Y = -10; // deg, and a little to the left
 const DEPTH = 1600; // perspective, px
 // square size, as a share of the ring's diameter. The squares all face the same way, so
 // two neighbours come closest when they sit diagonally to each other: they'd touch at
@@ -28,7 +28,10 @@ const THICK = 4; // px: each circle is a thin solid disc this deep
 const BEND = [0.04, 0.1]; // at the ring's left and right ends circles stretch along their way: at rest, + while spinning
 const MARGIN = 0.05; // room left around the ring, as a share of the screen
 const EDGE = 12; // px: the lifted circle fills the screen up to this close to its shorter sides
-const LIFT_TILT = 0.15; // the lifted circle keeps this much of the ring's tilt, so it still reads as 3D
+// the lifted card isn't flat: folded back a little and turned a little onto its side, so you see it's 3D
+const LIFT_X = 12; // deg, folded back (top away from you)
+const LIFT_Y = -9; // deg, turned onto its side (the same way the ring leans)
+const HOLD = 380; // ms the pointer has to rest on a card before it lifts (passing over, or landing on one by accident, doesn't)
 const BLUR = 14; // px, the ring behind a lifted circle
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -53,6 +56,35 @@ function sweptBox(ring: number, dot: number) {
   return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
 }
 
+/* the lifted card's last pose: a square `side` px wide (its glass edge THICK px deep behind it),
+   tilted LIFT_X / LIFT_Y and seen through the perspective. Returns the scale that makes what you
+   SEE (the tilted, foreshortened card) as big as fits inside w × h, and how far to move it so
+   what you see sits exactly in the middle of the screen */
+function liftPose(side: number, w: number, h: number) {
+  const [ax, ay] = [rad(LIFT_X), rad(LIFT_Y)];
+  const box = (s: number) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let k = 0; k < 8; k++) {
+      let x = (k & 1 ? 0.5 : -0.5) * side * s, y = (k & 2 ? 0.5 : -0.5) * side * s, z = k & 4 ? -THICK * s : 0;
+      [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)];
+      [y, z] = [y * Math.cos(ax) - z * Math.sin(ax), y * Math.sin(ax) + z * Math.cos(ax)];
+      const p = DEPTH / (DEPTH - z);
+      x0 = Math.min(x0, x * p); x1 = Math.max(x1, x * p);
+      y0 = Math.min(y0, y * p); y1 = Math.max(y1, y * p);
+    }
+    return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  };
+  let lo = 0, hi = 1.5;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    const b = box(mid);
+    if (b.w <= w && b.h <= h) lo = mid;
+    else hi = mid;
+  }
+  const b = box(lo);
+  return { s: lo, x: -b.cx, y: -b.cy, half: Math.min(b.w, b.h) / 2 };
+}
+
 /* the side of a circle: THICK thin discs stacked behind its face, one px apart, white turning
    frosted glass (see .about-ring-edge in globals.css) */
 function Edge() {
@@ -69,10 +101,8 @@ type Item = { id: string; label: string; node: React.ReactNode; flat?: boolean }
 
 const noop = () => () => {};
 
-export function AboutRing({ items }: { items: Item[] }) {
+export function AboutRing({ items, title, line }: { items: Item[]; title?: string; line?: string }) {
   const n = items.length;
-  // which circles lift fully flat (no hint of tilt), e.g. one with words to read
-  const flats = items.map((it) => (it.flat ? 1 : 0)).join("");
   /* each circle's content lives in its own box, rendered once and kept playing: it sits in
      its ring circle, and moves into the lifted circle (and back) when that circle lifts */
   const onClient = useSyncExternalStore(noop, () => true, () => false);
@@ -101,7 +131,9 @@ export function AboutRing({ items }: { items: Item[] }) {
 
     /* ---- size: the biggest ring that fits, moved to the middle */
     let ring = 0, shiftX = 0, shiftY = 0, big = 0;
+    let pose = { s: 1, x: 0, y: 0, half: 0 }; // the lifted card's last pose (see liftPose)
     const fit = () => {
+      // the title sits above; the ring has a whole screen of its own under it
       const W = el.clientWidth, H = window.innerHeight;
       const m = Math.min(W, H) * MARGIN;
       let lo = 10, hi = 4000;
@@ -167,18 +199,20 @@ export function AboutRing({ items }: { items: Item[] }) {
       const vw = document.documentElement.clientWidth, vh = window.innerHeight;
       big = Math.max(0, Math.min(vw, vh) - EDGE * 2);
       lift.style.width = lift.style.height = `${big}px`;
+      // its last pose: tilted a little, as big as fits the screen, what you see dead centre
+      pose = liftPose(big, vw - EDGE * 2, vh - EDGE * 2);
       const r = el.getBoundingClientRect();
       const offX = r.left + r.width / 2 - vw / 2, offY = r.top + r.height / 2 - vh / 2;
       const theta = angle + (360 / n) * open;
-      const tilt = q + p * (flats[open] === "1" ? 0 : LIFT_TILT); // all the ring's tilt at the start; once lifted a hint of it (none for flat ones)
       const dot = ring * DOT;
       lift.style.transform =
-        `translate(${(offX + shiftX) * q}px, ${(offY + shiftY) * q}px) ` +
-        `perspective(${DEPTH}px) rotateX(${TILT_X * tilt}deg) rotateY(${TILT_Y * tilt}deg) ` +
+        `translate(${(offX + shiftX) * q + pose.x * p}px, ${(offY + shiftY) * q + pose.y * p}px) ` +
+        // all the ring's tilt at the start; at the end the lifted card's own small tilt
+        `perspective(${DEPTH}px) rotateX(${TILT_X * q + LIFT_X * p}deg) rotateY(${TILT_Y * q + LIFT_Y * p}deg) ` +
         // the circle lies in the ring; its content is turned back so it's upright, which is
         // also how the lifted circle carries it (a circle turned in its own plane looks the same)
         `rotate(${theta}deg) translateY(${(-ring / 2) * q}px) scaleX(${1 + bends[open] * q}) rotate(${-theta}deg) ` +
-        `scale(${(dot + (big - dot) * p) / big})`;
+        `scale(${(dot + (big * pose.s - dot) * p) / big})`;
     };
 
     let raf = 0, last = performance.now();
@@ -223,7 +257,7 @@ export function AboutRing({ items }: { items: Item[] }) {
         onComplete() {
           grown = true;
           lift.style.pointerEvents = "auto"; // what's inside can be pointed at now
-          wasInside = fromMiddle() <= big / 2;
+          wasInside = fromMiddle() <= pose.half;
         },
       });
     };
@@ -246,10 +280,8 @@ export function AboutRing({ items }: { items: Item[] }) {
           delete el.dataset.lifted;
           lift.style.visibility = "hidden";
           draw();
-          // if the pointer now rests on a circle, that one lifts next
-          const under = document.elementFromPoint(px, py);
-          const i = under ? dotRefs.current.findIndex((d) => d?.contains(under)) : -1;
-          if (i >= 0 && !still) show(i);
+          // if the pointer now rests on a circle, that one lifts next (once it has rested there)
+          if (!still) aim(dotAt(px, py));
         },
       });
     };
@@ -265,44 +297,54 @@ export function AboutRing({ items }: { items: Item[] }) {
       show(j);
     };
 
-    // resting on a ring circle lifts it (a pointer just passing over on its way somewhere
-    // else doesn't)
-    let intent = 0;
-    const enterDot = (e: Event) => {
-      const i = dotRefs.current.indexOf(e.currentTarget as HTMLDivElement);
-      if (i < 0 || open >= 0) return;
-      window.clearTimeout(intent);
-      intent = window.setTimeout(() => {
-        if (open < 0 && pointer === null && dotRefs.current[i]?.contains(document.elementFromPoint(px, py))) show(i);
-      }, 60);
+    // a card lifts only once the pointer has RESTED on it for HOLD ms: passing over it, or
+    // ending up on one by accident, does nothing. The same goes for going from a lifted card
+    // straight to another one. Moving off the card before then cancels it.
+    const dotAt = (x: number, y: number) => {
+      const under = x < 0 ? null : document.elementFromPoint(x, y);
+      return under ? dotRefs.current.findIndex((d) => d?.contains(under)) : -1;
     };
-    const leaveDot = () => window.clearTimeout(intent);
+    let intent = 0, aimed = -1;
+    const aim = (i: number) => {
+      if (i === aimed) return;
+      window.clearTimeout(intent);
+      aimed = i;
+      if (i < 0 || i === open) return;
+      intent = window.setTimeout(() => {
+        aimed = -1;
+        if (pointer !== null || dotAt(px, py) !== i) return; // dragging, or it has slid out from under the pointer
+        if (open < 0) show(i);
+        else if (i !== open && (grown || closing)) swap(i);
+      }, HOLD);
+    };
+    const enterDot = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      px = e.clientX;
+      py = e.clientY;
+      aim(dotRefs.current.indexOf(e.currentTarget as HTMLDivElement));
+    };
+    const leaveDot = () => aim(dotAt(px, py));
     // once it has grown, it goes back when the pointer leaves the big circle, or, if the
     // pointer ended up outside it (a circle lifted from the far edge), when it moves away
     const move = (e: PointerEvent) => {
       px = e.clientX;
       py = e.clientY;
-      if (open < 0 || e.pointerType === "touch") return;
-      const under = document.elementFromPoint(px, py);
-      const j = under ? dotRefs.current.findIndex((dd) => dd?.contains(under)) : -1;
-      // on its way back, and the pointer lands on another circle: lift that one instead
-      if (!grown && closing) {
-        if (j >= 0 && j !== open) swap(j);
-        return;
-      }
-      if (!grown) return;
-      const d = fromMiddle();
-      if (d <= big / 2) {
+      if (e.pointerType === "touch") return;
+      const j = dotAt(px, py);
+      aim(j); // resting on a card (in the ring, or another one while one is lifted) lifts it
+      if (open < 0 || !grown) return;
+      if (fromMiddle() <= pose.half) {
         wasInside = true;
         return;
       }
-      // out on another ring circle: go straight to that one; out anywhere else after
-      // being inside: put it back (if it was never entered, leaving the section does that)
-      if (j >= 0 && j !== open) swap(j);
-      else if (wasInside) hide();
+      // out anywhere but on another ring card, after being inside: put it back (if it was
+      // never entered, leaving the section does that). On another card it waits for the aim.
+      if (j < 0 && wasInside) hide();
     };
     const leave = (e: PointerEvent) => {
-      if (e.pointerType !== "touch") hide();
+      if (e.pointerType === "touch") return;
+      aim(-1);
+      hide();
     };
     // touch: tap a circle to lift it, tap anywhere to put it back
     const tap = (e: MouseEvent) => {
@@ -357,7 +399,7 @@ export function AboutRing({ items }: { items: Item[] }) {
       if (pointer !== e.pointerId) return;
       if (!dragging && Math.abs(e.clientX - downX) > TUNE.dragStartPx) {
         dragging = true;
-        window.clearTimeout(intent);
+        aim(-1);
         el.setPointerCapture(e.pointerId);
         el.dataset.dragging = "";
       }
@@ -381,7 +423,7 @@ export function AboutRing({ items }: { items: Item[] }) {
 
     const dots = dotRefs.current;
     dots.forEach((d) => {
-      d?.addEventListener("pointerenter", enterDot);
+      d?.addEventListener("pointerenter", enterDot as EventListener);
       d?.addEventListener("pointerleave", leaveDot);
     });
     el.addEventListener("pointermove", move);
@@ -409,7 +451,7 @@ export function AboutRing({ items }: { items: Item[] }) {
       tween?.kill();
       window.clearTimeout(intent);
       dots.forEach((d) => {
-        d?.removeEventListener("pointerenter", enterDot);
+        d?.removeEventListener("pointerenter", enterDot as EventListener);
         d?.removeEventListener("pointerleave", leaveDot);
       });
       el.removeEventListener("pointermove", move);
@@ -429,10 +471,16 @@ export function AboutRing({ items }: { items: Item[] }) {
       el.removeEventListener("focusout", blur);
       window.removeEventListener("resize", fit);
     };
-  }, [n, boxes, flats]);
+  }, [n, boxes]);
 
   return (
-    <section ref={ref} className="about-ring" aria-label="A bit about me">
+    <section ref={ref} id="about" className="about-ring" aria-label={title ?? "A bit about me"}>
+      {title && (
+        <header className="about-ring-head">
+          <h2 className="deck-title">{title}</h2>
+          {line && <p className="deck-line">{line}</p>}
+        </header>
+      )}
       <div ref={stageRef} className="about-ring-stage">
         <div className="about-ring-tilt">
           <ul ref={spinRef} className="about-ring-spin" style={{ "--n": n } as React.CSSProperties}>

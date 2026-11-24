@@ -1,6 +1,6 @@
 "use client";
 
-import { CurvedText } from "./CurvedText";
+import { BottomText } from "./BottomText";
 
 import { useState } from "react";
 import { Bloom } from "./Bloom";
@@ -19,7 +19,7 @@ export function Hobbies() {
         {NAMES[index]}. When I’m not designing, I design.
       </p>
       <div key={index} className="fade-up absolute inset-0">
-        <CurvedText title={NAMES[index]} text="When I’m not designing, I design." />
+        <BottomText title={NAMES[index]} text="When I’m not designing, I design." />
       </div>
     </section>
   );

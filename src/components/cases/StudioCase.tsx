@@ -101,7 +101,7 @@ export function StudioCase({ copy, hero = false }: { copy: CaseCopy; hero?: bool
             </div>
 
             {/* composer */}
-            <div className="f-abs rounded-[14px] border border-[var(--f-line)] bg-white shadow-[0_6px_18px_-12px_rgb(20_40_90/0.18)]" style={{ left: 12, top: 198, width: 212, height: 100 }}>
+            <div className="f-abs rounded-[14px] border border-[var(--f-line)] bg-white shadow-[0_6px_18px_-12px_rgb(28_27_25/0.18)]" style={{ left: 12, top: 198, width: 212, height: 100 }}>
               <div className="f-abs text-[10px] leading-[1.42]" style={{ left: 11, top: 9, right: 11 }}>
                 <span data-placeholder="" className="f-faint f-abs left-0 top-0 whitespace-nowrap">
                   Describe what you need…
@@ -125,7 +125,7 @@ export function StudioCase({ copy, hero = false }: { copy: CaseCopy; hero?: bool
 
           {/* canvas */}
           <div className="f-abs f-dots bg-[var(--f-soft)]" style={{ left: 236, top: 0, width: 324, height: 312 }}>
-            <div data-banner="" className="f-abs f-hidden overflow-hidden rounded-[8px] shadow-[0_10px_26px_-16px_rgb(20_40_90/0.3)]" style={{ left: 26, top: 74, width: 272, height: 142 }}>
+            <div data-banner="" className="f-abs f-hidden overflow-hidden rounded-[8px] shadow-[0_10px_26px_-16px_rgb(28_27_25/0.3)]" style={{ left: 26, top: 74, width: 272, height: 142 }}>
               <div data-banner-bg="" className="absolute inset-0" style={{ background: "linear-gradient(120deg, #1f3f78 0%, #3a66ad 70%, #5b8bd0 100%)" }} />
               <svg data-banner-part="" className="f-hidden absolute" style={{ right: 14, top: 22 }} width="104" height="98" viewBox="0 0 104 98" aria-hidden="true">
                 <circle cx="70" cy="32" r="24" fill="#f5d04f" />

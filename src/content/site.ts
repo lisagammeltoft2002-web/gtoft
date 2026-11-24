@@ -214,6 +214,10 @@ export type CaseStudy = {
   reflection: string[];
   /** the live site, linked near the end */
   live?: { url: string; label: string };
+  /** the same section at each breakpoint, side by side at their real widths (velory.com) */
+  breakpoints?: { title: string; lead: string; screens: { src: string; alt: string; device: "desktop" | "tablet" | "phone"; width: number }[] };
+  /** a wall of screens and Studio images near the end, row by row, filling the width */
+  wall?: { title: string; lead: string; rows: { src: string; alt: string; kind: "desktop" | "tablet" | "phone" | "studio"; ratio?: number }[][] };
 };
 
 /** an image beside a text card. "shot" = a page screenshot framed on blue,
@@ -314,18 +318,18 @@ export const caseStudies: CaseStudy[] = [
       src: `${V}/before-hero.webp`,
       alt: "The old velory.com: a laptop with the portal on the left, the headline on the right, a pastel wave below",
       kind: "shot",
-      caption: "Before · “IT Lifecycle on Autopilot”, and a demo that welcomes an employee, not an IT admin",
+      caption: "The old site: “IT Lifecycle on Autopilot”, and a demo that greets an employee.",
     },
     decisions: [
       {
-        title: "Open with their week, not our features",
+        title: "Open with the admin’s week",
         body: "Picture an IT admin on a Friday, still chasing a laptop from someone who left in March. The page meets them there: five situations in their own words, each leading to the part of Velory that fixes it. After that, booking a demo takes one field.",
         image: {
           kind: "video",
           src: `${V}/pains-poster.webp`,
           video: `${V}/pains`,
           alt: "Scrolling through “Which one sounds like your week?”: five pain cards slide past one by one, then settle into a row",
-          caption: "Which one sounds like your week? · the five pains, as you scroll",
+          caption: "The five pains slide in as you scroll.",
         },
       },
       {
@@ -340,14 +344,14 @@ export const caseStudies: CaseStudy[] = [
         },
       },
       {
-        title: "Show the product, not a laptop",
+        title: "Show the real portal",
         body: "Prospects used to discover Velory’s features in the demo. Now the page shows them first: real close-ups from the portal, made in Velory Studio, and motion that explains. The lifecycle draws itself as you scroll, until eight stages close into one ring.",
         image: {
           kind: "video",
           src: `${V}/lifecycle-poster.webp`,
           video: `${V}/lifecycle`,
           alt: "Scrolling through the lifecycle: a new hire travels from Connect to Secure until eight stages close into a ring around the Velory logo",
-          caption: "The lifecycle ring · words and scroll by me",
+          caption: "The lifecycle ring. I wrote the words and built the scroll.",
         },
       },
     ],
@@ -390,9 +394,56 @@ export const caseStudies: CaseStudy[] = [
     reflection: [
       "A website is part of the product. If it looks old, people assume the product is too, long before they ever log in.",
       "Sales already knew the story. My job was to listen, then put it on the page.",
-      "Building with AI closed the gap between an idea and a live site. The research, the story and the taste were mine; what changed is that one person could carry all of it to launch.",
+      "Building with AI closed the gap between an idea and a live site. I still did the research, wrote the story and made the design calls. AI meant I could also build it and ship it on my own.",
     ],
     live: { url: "https://velory.com", label: "velory.com" },
+    breakpoints: {
+      title: "One page, every screen",
+      lead: "The same hero at 1440, 820 and 390 pixels wide. I designed and built each breakpoint, so the page reads as well on a phone as on a desk.",
+      screens: [
+        { src: `${V}/screens/bp-desktop.webp`, alt: "The velory.com hero on a desktop screen, 1440 wide", device: "desktop", width: 1440 },
+        { src: `${V}/screens/bp-tablet.webp`, alt: "The same hero on a tablet, 820 wide", device: "tablet", width: 820 },
+        { src: `${V}/screens/bp-phone.webp`, alt: "The same hero on a phone, 390 wide", device: "phone", width: 390 },
+      ],
+    },
+    wall: {
+      title: "More from the site",
+      lead: "Pages from the new site on desktop, tablet and phone, light and dark, with images made in Velory Studio in between.",
+      rows: [
+        [
+          { src: `${V}/screens/d-pains.webp`, alt: "Desktop: the five pains, “Which one sounds like your week?”", kind: "desktop" },
+          { src: `${V}/screens/p-ring-dark.webp`, alt: "Phone, dark: the lifecycle ring", kind: "phone" },
+          { src: `${V}/close-visibility.webp`, alt: "Velory Studio: every device and licence at a glance", kind: "studio" },
+          { src: `${V}/screens/p-pain.webp`, alt: "Phone: one pain card, “I lose track of what leavers had”", kind: "phone" },
+        ],
+        [
+          { src: `${V}/screens/t-features.webp`, alt: "Tablet: the jobs IT actually runs", kind: "tablet" },
+          { src: `${V}/problem-1.webp`, alt: "Velory Studio: a drawing of one pain", kind: "studio" },
+          { src: `${V}/screens/d-ring.webp`, alt: "Desktop: the lifecycle ring closed into one", kind: "desktop" },
+          { src: `${V}/screens/p-hero-dark.webp`, alt: "Phone, dark: the hero", kind: "phone" },
+        ],
+        [
+          { src: `${V}/screens/p-one-view.webp`, alt: "Phone: every asset around every employee, in one view", kind: "phone" },
+          { src: `${V}/screens/d-features.webp`, alt: "Desktop: the jobs IT actually runs", kind: "desktop" },
+          { src: `${V}/close-onboarding.webp`, alt: "Velory Studio: a new starter's onboarding", kind: "studio" },
+          { src: `${V}/screens/t-ring.webp`, alt: "Tablet: the lifecycle ring", kind: "tablet" },
+        ],
+        [
+          { src: `${V}/grace.webp`, alt: "Velory Studio: one employee's devices and tools", kind: "studio", ratio: 4 / 3 },
+          { src: `${V}/screens/p-everything-dark.webp`, alt: "Phone, dark: see everything first", kind: "phone" },
+          { src: `${V}/site-dark.webp`, alt: "Desktop, dark: the hero", kind: "desktop" },
+          { src: `${V}/screens/t-trusted.webp`, alt: "Tablet: trusted by top teams", kind: "tablet" },
+          { src: `${V}/screens/p-features-dark.webp`, alt: "Phone, dark: the jobs IT actually runs", kind: "phone" },
+        ],
+        [
+          { src: `${V}/close-cost-control.webp`, alt: "Velory Studio: total spend and the forecast", kind: "studio" },
+          { src: `${V}/screens/p-ring.webp`, alt: "Phone: the lifecycle ring", kind: "phone" },
+          { src: `${V}/screens/d-pain-card.webp`, alt: "Desktop: a pain card up close", kind: "desktop" },
+          { src: `${V}/problem-3.webp`, alt: "Velory Studio: a drawing of another pain", kind: "studio" },
+          { src: `${V}/screens/p-features.webp`, alt: "Phone: offboarding and cost control", kind: "phone" },
+        ],
+      ],
+    },
   },
   {
     slug: "velory-portal",

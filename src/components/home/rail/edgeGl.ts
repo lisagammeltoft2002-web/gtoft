@@ -43,7 +43,7 @@ const CARD_FS = `#version 300 es
 precision highp float;
 uniform sampler2D pic;
 uniform vec2 size;
-uniform float radius, picAspect, ready;
+uniform float radius, picAspect, ready, span, anchor;
 in vec2 uv;
 out vec4 outColor;
 void main() {
@@ -53,10 +53,13 @@ void main() {
   float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
   float px = max(fwidth(dist), 1e-5);
   float inside = 1.0 - smoothstep(-px, px, dist);
-  // the picture covers the card, cropped if its shape differs
-  float cardAspect = size.x / size.y;
+  // the picture covers the card (or, with span < 1, only part of it from the anchored side,
+  // its last pixels dragged out over the rest), cropped if its shape differs
+  vec2 at = uv;
+  at.x = anchor < 0.5 ? uv.x / span : 1.0 - (1.0 - uv.x) / span;
+  float cardAspect = size.x * span / size.y;
   vec2 fit = picAspect > cardAspect ? vec2(cardAspect / picAspect, 1.0) : vec2(1.0, picAspect / cardAspect);
-  vec3 c = mix(vec3(1.0), texture(pic, (uv - 0.5) * fit + 0.5).rgb, ready);
+  vec3 c = mix(vec3(1.0), texture(pic, clamp((at - 0.5) * fit + 0.5, 0.0, 1.0)).rgb, ready);
   outColor = vec4(c * inside, inside);
 }`;
 
@@ -181,7 +184,17 @@ function texture(gl: WebGL2RenderingContext, min: number) {
 export type Frame = { centres: number[]; zone: number; speed: number; now: number };
 export type Layout = { width: number; height: number; cardW: number; cardH: number };
 
-export function createEdgeGl(host: HTMLElement, pictures: string[], onLost: () => void) {
+/* a picture is either an image file (loaded once), or a live source asked for on every frame
+   (a playing video, or whichever image is showing): see case/EdgeMedia */
+export type Live = () => TexImageSource | null;
+
+export function createEdgeGl(
+  host: HTMLElement,
+  pictures: (string | Live)[],
+  onLost: () => void,
+  tune: { flare?: number; span?: () => number; anchor?: "left" | "right" } = {},
+) {
+  const flareBase = tune.flare ?? EDGE.flare; // a big single picture flares less than the row's cards
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "display:block;width:100%;height:100%";
@@ -191,12 +204,14 @@ export function createEdgeGl(host: HTMLElement, pictures: string[], onLost: () =
 
   const cardProg = compile(gl, CARD_VS, CARD_FS);
   const rimProg = compile(gl, FULL_VS, RIM_FS);
-  const cu = uniforms(gl, cardProg, ["pic", "centre", "size", "view", "radius", "picAspect", "ready"]);
+  const cu = uniforms(gl, cardProg, ["pic", "centre", "size", "view", "radius", "picAspect", "ready", "span", "anchor"]);
   const ru = uniforms(gl, rimProg, ["row", "zone", "pull", "flare", "flarePow", "split", "blur", "smear", "vividness", "halo", "haloWidth", "haloHue", "reveal", "seam"]);
 
   gl.useProgram(cardProg);
   gl.uniform1i(cu.pic, 0);
   gl.uniform1f(cu.radius, 18);
+  gl.uniform1f(cu.span, 1);
+  gl.uniform1f(cu.anchor, tune.anchor === "right" ? 1 : 0);
   gl.useProgram(rimProg);
   gl.uniform1i(ru.row, 0);
   gl.uniform1f(ru.flarePow, EDGE.flarePow);
@@ -223,7 +238,11 @@ export function createEdgeGl(host: HTMLElement, pictures: string[], onLost: () =
 
   // each card's resting frame, loaded once
   const pics = pictures.map((src) => {
-    const p = { tex: texture(gl, gl.LINEAR), aspect: 1, ready: false };
+    const p: { tex: WebGLTexture; aspect: number; ready: boolean; live?: Live; shown?: TexImageSource } = { tex: texture(gl, gl.LINEAR), aspect: 1, ready: false };
+    if (typeof src === "function") {
+      p.live = src;
+      return p;
+    }
     const img = new Image();
     img.decoding = "async";
     img.onload = () => {
@@ -268,6 +287,22 @@ export function createEdgeGl(host: HTMLElement, pictures: string[], onLost: () =
     },
     render(f: Frame) {
       if (gone || !layout || gl.isContextLost()) return;
+      // live sources: upload a new picture when it changed, or every frame while a video plays
+      for (const p of pics) {
+        const s = p.live?.();
+        if (!s) continue;
+        const playing = s instanceof HTMLVideoElement && !s.paused;
+        if (s === p.shown && !playing) continue;
+        const w = s instanceof HTMLVideoElement ? s.videoWidth : s instanceof HTMLImageElement ? s.naturalWidth : (s as { width: number }).width;
+        const h = s instanceof HTMLVideoElement ? s.videoHeight : s instanceof HTMLImageElement ? s.naturalHeight : (s as { height: number }).height;
+        if (!w || !h) continue;
+        gl.bindTexture(gl.TEXTURE_2D, p.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+        p.aspect = w / h;
+        p.ready = true;
+        p.shown = s;
+        dirty = true;
+      }
       born ??= f.now;
       const intro = f.now - born < EDGE.introMs;
       const same = last && last.zone === f.zone && last.speed === f.speed && last.centres.every((c, i) => c === f.centres[i]);
@@ -285,6 +320,7 @@ export function createEdgeGl(host: HTMLElement, pictures: string[], onLost: () =
       gl.useProgram(cardProg);
       gl.uniform2f(cu.size, cardW, cardH);
       gl.uniform2f(cu.view, W, H);
+      gl.uniform1f(cu.span, Math.min(1, Math.max(0.05, tune.span?.() ?? 1)));
       gl.activeTexture(gl.TEXTURE0);
       f.centres.forEach((cx, i) => {
         const onScreen = cx + cardW / 2 > 0 && cx - cardW / 2 < W;
@@ -307,7 +343,7 @@ export function createEdgeGl(host: HTMLElement, pictures: string[], onLost: () =
       gl.useProgram(rimProg);
       gl.uniform1f(ru.zone, f.zone);
       gl.uniform1f(ru.pull, EDGE.stretch * (1 + f.speed));
-      gl.uniform1f(ru.flare, EDGE.flare * (1 + 0.35 * f.speed));
+      gl.uniform1f(ru.flare, flareBase * (1 + 0.35 * f.speed));
       gl.uniform1f(ru.smear, EDGE.smear * (1 + f.speed));
       gl.uniform1f(ru.reveal, 1 - Math.pow(1 - k, 3));
       gl.uniform1f(ru.seam, (2 * EDGE.seamPx) / W);

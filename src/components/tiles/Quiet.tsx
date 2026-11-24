@@ -1,5 +1,6 @@
-import { CurvedText } from "@/components/CurvedText";
+import { BottomText } from "@/components/BottomText";
 import { ToolLogo } from "@/components/ToolLogos";
+import { DotDrift } from "./DotDrift";
 
 /* The quieter rectangles for taller screens: a few words each, and at most one slow,
    small movement. */
@@ -8,6 +9,7 @@ import { ToolLogo } from "@/components/ToolLogos";
 export function AboutTile({ hello, lines, facts }: { hello: string; lines: string[]; facts: string[] }) {
   return (
     <section className="tile tone-leaf">
+      <DotDrift />
       <div className="tile-grid">
         <p className="sr-only">About</p>
         <div className="tile-stage flex flex-col justify-center gap-3 pr-6">
@@ -19,20 +21,23 @@ export function AboutTile({ hello, lines, facts }: { hello: string; lines: strin
           ))}
         </div>
         <p className="sr-only">{facts.join(" · ")}</p>
-        <CurvedText title="About" text={facts.join(" · ")} />
+        <BottomText title="About" text={facts.join(" · ")} />
       </div>
     </section>
   );
 }
 
-/* Toolbox: the tools as small tags that float, each at its own pace */
+/* Toolbox: each tool as its own app icon, a white rounded tile with the real logo and the
+   name underneath, in a loose grid. Each one bobs gently at its own pace. */
 export function ToolboxTile({ tools }: { tools: string[] }) {
   return (
-    <ul className="absolute inset-0 m-0 flex list-none flex-wrap content-center justify-center gap-2.5 p-0">
+    <ul className="tool-apps">
       {tools.map((t, i) => (
-        <li key={t} className="tool-tag t-body" style={{ animationDelay: `${-i * 0.9}s`, animationDuration: `${3.6 + (i % 3) * 0.7}s` }}>
-          <ToolLogo name={t} />
-          {t}
+        <li key={t} className="tool-app" style={{ animationDelay: `${-i * 0.83}s`, animationDuration: `${4.2 + (i % 3) * 0.9}s` }}>
+          <span className="tool-app-icon">
+            <ToolLogo name={t} size="52%" />
+          </span>
+          <span className="tool-app-name">{t}</span>
         </li>
       ))}
     </ul>

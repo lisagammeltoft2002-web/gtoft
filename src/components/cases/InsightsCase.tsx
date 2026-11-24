@@ -97,7 +97,7 @@ export function InsightsCase({ copy, hero = false }: { copy: CaseCopy; hero?: bo
         <div className="f-win" style={{ left: 20, top: 14, width: 560, height: 312 }}>
           {/* top bar */}
           <div className="f-abs flex items-center border-b border-[var(--f-line)] px-5" style={{ left: 0, top: 0, width: 560, height: 40 }}>
-            <span className="f-serif text-[15px] text-[color:var(--f-accent-deep)]">velory</span>
+            <span className="f-serif text-[15px] text-[color:var(--f-ink)]">velory</span>
             <span className="f-faint ml-auto mr-3 rounded-full bg-[var(--f-soft)] px-3 py-[3px] text-[9px]">Search people, devices…</span>
             <span className="relative">
               <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -108,7 +108,7 @@ export function InsightsCase({ copy, hero = false }: { copy: CaseCopy; hero?: bo
           </div>
 
           {/* the notification, under the bell */}
-          <div data-toast="" className="f-abs rounded-[12px] border border-[var(--f-line)] bg-white shadow-[0_12px_28px_-16px_rgb(20_40_90/0.28)]" style={{ left: 318, top: 46, width: 232, height: 104 }}>
+          <div data-toast="" className="f-abs rounded-[12px] border border-[var(--f-line)] bg-white shadow-[0_12px_28px_-16px_rgb(28_27_25/0.28)]" style={{ left: 318, top: 46, width: 232, height: 104 }}>
             <span className="absolute -top-[4px] h-[7px] w-[7px] rotate-45 border-l border-t border-[var(--f-line)] bg-white" style={{ right: 15 }} />
             <div className="flex items-center border-b border-[var(--f-line)] px-3" style={{ height: 26 }}>
               <span className="text-[9.5px] font-semibold">Notifications</span>

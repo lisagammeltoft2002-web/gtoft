@@ -5,7 +5,7 @@ import { useState } from "react";
 /* One scene in both themes. The round toggle cross-fades light to dark, the same way the
    image follows the theme switch on velory.com. With a caption it is a page capture, framed
    like the other screenshots, and the frame around it goes dark too. */
-export function ThemePair({ light, dark, alt, caption }: { light: string; dark: string; alt: string; caption?: string }) {
+export function ThemePair({ light, dark, alt, caption, free }: { light: string; dark: string; alt: string; caption?: string; free?: boolean }) {
   const [isDark, setDark] = useState(false);
   const toggle = (
     <button
@@ -22,6 +22,18 @@ export function ThemePair({ light, dark, alt, caption }: { light: string; dark: 
       <span>{isDark ? "Dark" : "Light"}</span>
     </button>
   );
+
+  // on its own, no card around it (the caption is placed by the page)
+  if (free)
+    return (
+      <div className={`case-pair-frame case-pair ${isDark ? "is-dark" : ""}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={light} alt={alt} className="case-pair-light" loading="lazy" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={dark} alt="" aria-hidden="true" className="case-pair-dark" loading="lazy" />
+        {toggle}
+      </div>
+    );
 
   if (caption)
     return (

@@ -97,7 +97,7 @@ export function VeloryComCase({ copy, hero = false }: { copy: CaseCopy; hero?: b
     k.cam(FIELD[0], FIELD[1] - 10, 1.7, 0.2, 1.0);
     k.cursor(FIELD[0] - 40, FIELD[1] + 4, 0.3, 0.8);
     k.click("[data-field]", 1.15);
-    tl.to(q("[data-field]"), { boxShadow: "0 0 0 1.5px var(--f-accent), 0 8px 20px -12px rgb(20 40 90 / 0.3)", duration: 0.2 }, 1.2);
+    tl.to(q("[data-field]"), { boxShadow: "0 0 0 1.5px var(--f-accent), 0 8px 20px -12px rgb(28 27 25 / 0.3)", duration: 0.2 }, 1.2);
     k.hide("[data-url-ph]", 1.2, 0.1);
     tl.fromTo(q("[data-caret]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 1.2);
     k.type("[data-url]", "velory.com", 1.35, 0.7);
@@ -208,8 +208,8 @@ export function VeloryComCase({ copy, hero = false }: { copy: CaseCopy; hero?: b
           <div className="f-abs z-10 overflow-hidden border-b border-[var(--f-line)] bg-[var(--f-soft)]" style={{ left: 0, top: 0, width: 560, height: "var(--bar)" }}>
           <div className="absolute left-0 top-0 flex items-center gap-3 px-3" style={{ width: "calc(560px / var(--bar-k))", height: 36, transformOrigin: "0 0", transform: "scale(var(--bar-k))" }}>
             <span className="flex gap-1.5">
-              {["#f0b4ad", "#f3d79a", "#b8dcb0"].map((c) => (
-                <span key={c} className="block h-[10px] w-[10px] rounded-full" style={{ background: c }} />
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="block h-[10px] w-[10px] rounded-full bg-[#e2dfd9]" />
               ))}
             </span>
             <svg width="52" height="13" viewBox="0 0 40 10" aria-hidden="true" fill="none" stroke="var(--f-faint)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
@@ -236,7 +236,7 @@ export function VeloryComCase({ copy, hero = false }: { copy: CaseCopy; hero?: b
 
           {/* a new tab: one search field */}
           <div data-newtab="" className="f-abs grid justify-items-center content-start" style={{ left: 0, top: "var(--bar)", width: 560, height: "calc(var(--win-h, 312px) - var(--bar))", paddingTop: 103 }}>
-            <span data-field="" className="flex items-center gap-2 rounded-full bg-white px-4 text-[11px] shadow-[0_0_0_1px_var(--f-line),0_8px_20px_-14px_rgb(20_40_90/0.25)]" style={{ width: 300, height: 34 }}>
+            <span data-field="" className="flex items-center gap-2 rounded-full bg-white px-4 text-[11px] shadow-[0_0_0_1px_var(--f-line),0_8px_20px_-14px_rgb(28_27_25/0.25)]" style={{ width: 300, height: 34 }}>
               <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="var(--f-grey)" strokeWidth="1.4" strokeLinecap="round">
                 <circle cx="5.2" cy="5.2" r="3.8" />
                 <path d="M8 8l2.8 2.8" />

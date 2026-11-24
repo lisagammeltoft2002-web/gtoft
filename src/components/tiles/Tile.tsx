@@ -1,4 +1,4 @@
-import { CurvedText } from "../CurvedText";
+import { BottomText } from "../BottomText";
 
 /* One rectangle in one of the board's colours: a small label top left, its drawing in the
    middle and its words (a title and one line) bottom left. With `bleed`, the drawing fills
@@ -30,7 +30,7 @@ export function Tile({
       <div className="tile-grid">
         {/* the label bent round the circle's edge from 9 o'clock */}
         <p className="tile-label sr-only">{label}</p>
-        {typeof label === "string" && <CurvedText title={label} text={note} />}
+        {typeof label === "string" && <BottomText title={label} text={note} />}
         <div className="tile-stage">{!bleed && children}</div>
         {(title || body) && (
           <div className="tile-foot">
