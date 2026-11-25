@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Fraunces, Inter } from "next/font/google";
+import { Fraunces, Geist } from "next/font/google";
 import { site } from "@/content/site";
+import { SiteNav } from "@/components/nav/SiteNav";
+import { Intro } from "@/components/Intro";
+import { INTRO_DECIDE } from "@/components/introDecide";
 import "./globals.css";
 
 /* Fraunces: a soft, slightly wonky old-style serif, warm and organic like the sunflowers.
@@ -13,7 +16,9 @@ const frauncesDisplay = localFont({ src: "../fonts/fraunces-soft-wonk-600.woff2"
 /* the same Fraunces, but as a reading cut: regular weight, drawn for text sizes (optical
    size) and kept soft, for body text, links and small labels */
 const frauncesText = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--font-text" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-ui", weight: ["400", "500"] });
+/* the brand's one family: Geist, clean and modern, for everything (headings medium and a
+   little tight, text regular). It keeps the old --font-ui name every rule uses */
+const sans = Geist({ subsets: ["latin"], variable: "--font-ui" });
 
 export const metadata: Metadata = {
   title: site.name,
@@ -21,8 +26,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${frauncesDisplay.variable} ${frauncesText.variable} ${inter.variable}`}>
-      <body>{children}</body>
+    // the intro decides before the first paint whether it plays (see INTRO_DECIDE), so the
+    // html element gets an attribute React didn't render
+    <html lang="en" className={`${frauncesDisplay.variable} ${frauncesText.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_DECIDE }} />
+        <link rel="preload" as="image" href="/images/home/sunflowers/sf-intro.webp" />
+      </head>
+      <body>
+        <Intro />
+        <SiteNav />
+        {children}
+      </body>
     </html>
   );
 }

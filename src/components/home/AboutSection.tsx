@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AboutRing } from "./AboutRing";
-import { AboutDeck } from "./AboutDeck";
 import { AboutCards } from "./AboutCards";
 
 /* "A bit about me", in several versions to compare: the ring (A), the scroll deck (C), and
@@ -12,19 +10,18 @@ import { AboutCards } from "./AboutCards";
    switch and the versions not chosen once Lisa has picked. */
 
 type Item = { id: string; label: string; short: string; flat?: boolean; node: React.ReactNode };
+// user testing: only the two finalists (1 Desk, 3 Hand); the ring, field and deck stay in the
+// code until she has picked
 const VARIANTS = [
-  ["ring", "A · Ring"],
   ["desk", "1 · Desk"],
-  ["field", "2 · Field"],
   ["hand", "3 · Hand"],
-  ["deck", "C · Deck"],
 ] as const;
 type Variant = (typeof VARIANTS)[number][0];
 const KEY = "about-variant";
-const DEV = process.env.NODE_ENV !== "production";
+const DEV = true; // the switch shows in every build while testing
 
 export function AboutSection({ items, title, line }: { items: Item[]; title: string; line: string }) {
-  const [v, setV] = useState<Variant>("ring");
+  const [v, setV] = useState<Variant>("desk");
   useEffect(() => {
     try {
       const saved = localStorage.getItem(KEY);
@@ -51,13 +48,7 @@ export function AboutSection({ items, title, line }: { items: Item[]; title: str
 
   return (
     <>
-      {v === "deck" ? (
-        <AboutDeck items={items} title={title} line={line} />
-      ) : v === "ring" ? (
-        <AboutRing items={items} title={title} line={line} />
-      ) : (
-        <AboutCards key={v} items={items} layout={v} title={title} line={line} />
-      )}
+      <AboutCards key={v} items={items} layout={v} title={title} line={line} />
       {DEV && (
         <div className="about-switch" role="group" aria-label="Compare versions of A bit about me">
           {VARIANTS.map(([k, label]) => (

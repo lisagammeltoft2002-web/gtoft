@@ -17,13 +17,16 @@ export const EDGE = {
   stretch: 2, // how hard the edge pulls the row wider
   flare: 0.62, // how much taller it gets at the very edge
   flarePow: 1.8,
-  split: 0.03, // colour split
+  split: 0, // no colour split: the rim stays in greys, no rainbow fringe
   blur: 4.6, // mip levels of blur at the very edge
   smear: 0.14,
-  vivid: 0.45, // extra colour towards the edge
+  vivid: 0, // no extra colour towards the edge (greys only)
   halo: 0.9,
   haloWidth: 0.2,
   haloHue: (52 * Math.PI) / 180,
+  // the rim glows in soft greys (a warm charcoal fading into white), whatever the picture's colours
+  tint: [0.4, 0.39, 0.37] as [number, number, number],
+  tintMix: 1,
   seamPx: 64, // the real cards fade into the drawn ones over this many pixels
   introMs: 700,
   heightFactor: 2.8, // the canvas is this many cards tall, so the flare has room
@@ -74,7 +77,8 @@ void main() {
 const RIM_FS = `#version 300 es
 precision highp float;
 uniform sampler2D row;
-uniform float zone, pull, flare, flarePow, split, blur, smear, vividness, halo, haloWidth, haloHue, reveal, seam;
+uniform float zone, pull, flare, flarePow, split, blur, smear, vividness, halo, haloWidth, haloHue, reveal, seam, tintMix;
+uniform vec3 tint;
 in vec2 uv;
 out vec4 outColor;
 
@@ -146,8 +150,8 @@ void main() {
   float a1 = clamp(h1.a - c.a, 0.0, 1.0);
   float a2 = clamp(h2.a - max(c.a, h1.a), 0.0, 1.0);
   float w = halo * sqrt(t);
-  c = over(bright(turnHue(unpremul(h1), -haloHue)), clamp(a1 * w, 0.0, 1.0), c);
-  c = over(mix(bright(turnHue(unpremul(h2), -haloHue * 1.35)), vec3(1.0), 0.4), clamp(a2 * w, 0.0, 1.0), c);
+  c = over(mix(bright(turnHue(unpremul(h1), -haloHue)), tint, tintMix), clamp(a1 * w, 0.0, 1.0), c);
+  c = over(mix(mix(bright(turnHue(unpremul(h2), -haloHue * 1.35)), tint, tintMix), vec3(1.0), 0.45), clamp(a2 * w, 0.0, 1.0), c);
 
   outColor = mix(flat_, c, reveal);
 }`;
@@ -205,7 +209,7 @@ export function createEdgeGl(
   const cardProg = compile(gl, CARD_VS, CARD_FS);
   const rimProg = compile(gl, FULL_VS, RIM_FS);
   const cu = uniforms(gl, cardProg, ["pic", "centre", "size", "view", "radius", "picAspect", "ready", "span", "anchor"]);
-  const ru = uniforms(gl, rimProg, ["row", "zone", "pull", "flare", "flarePow", "split", "blur", "smear", "vividness", "halo", "haloWidth", "haloHue", "reveal", "seam"]);
+  const ru = uniforms(gl, rimProg, ["row", "zone", "pull", "flare", "flarePow", "split", "blur", "smear", "vividness", "halo", "haloWidth", "haloHue", "reveal", "seam", "tint", "tintMix"]);
 
   gl.useProgram(cardProg);
   gl.uniform1i(cu.pic, 0);
@@ -221,6 +225,8 @@ export function createEdgeGl(
   gl.uniform1f(ru.halo, EDGE.halo);
   gl.uniform1f(ru.haloWidth, EDGE.haloWidth);
   gl.uniform1f(ru.haloHue, EDGE.haloHue);
+  gl.uniform3f(ru.tint, ...EDGE.tint);
+  gl.uniform1f(ru.tintMix, EDGE.tintMix);
 
   const vao = gl.createVertexArray();
   const buf = gl.createBuffer();

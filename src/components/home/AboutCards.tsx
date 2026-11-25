@@ -62,16 +62,13 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
       el.style.setProperty("--content", `${big}px`);
       el.style.setProperty("--content-ui", String(Math.max(1, big / 380)));
       const phone = W < 700;
-      if (layout !== "hand") {
-        // the desk: big cards, overlapping like a real pile (the field keeps its gaps)
-        c = layout === "desk" ? Math.min(W * (phone ? 0.56 : 0.34), H * (phone ? 0.36 : 0.62)) : Math.min(W * (phone ? 0.42 : 0.25), H * (phone ? 0.3 : 0.44));
-        if (layout === "desk") snug();
+      if (layout === "field") {
+        c = Math.min(W * (phone ? 0.42 : 0.25), H * (phone ? 0.3 : 0.44));
         return;
       }
-      // the hand: start from a big size and let snug find the biggest that fits (its sides and
-      // top inside; the bottom may run off the screen)
-      c = Math.min(W * (phone ? 1.3 : 0.6), H * 1.3);
-      handY = -fan(c, phone).cy;
+      // the desk and the hand: start big and let snug find the biggest size that fits the stage
+      // (a full screen under the title)
+      c = layout === "desk" ? Math.min(W * (phone ? 0.66 : 0.42), H * (phone ? 0.42 : 0.76)) : Math.min(W * (phone ? 0.9 : 0.5), H);
       snug();
     };
 
@@ -81,14 +78,12 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
     const snug = () => {
       if (!W || !H || !stage) return;
       const phone = W < 700;
-      const hand = layout === "hand";
-      // the desk keeps extra room for its moves (the tip towards the cursor, the fall in)
-      const extra = layout === "desk" ? 24 : 0;
-      // the hand keeps a little more at its sides for the card going round the back
-      const mx = (phone ? 12 : 32) + extra + (hand ? 20 : 0), mt = 8 + extra, mb = 20 + extra;
-      // at the size c is now: put the cards where they rest, then move them into place (the
-      // hand low, its front card running off the bottom; the desk centred), and say how far
-      // anything still sticks out past the room
+      // the desk keeps extra room for its moves (the tip towards the cursor, the fall in), the
+      // hand for the front card lifting a little and the card going round
+      const extra = layout === "desk" ? 24 : 16;
+      const mx = (phone ? 12 : 32) + extra, mt = 8 + extra, mb = 8 + extra;
+      // at the size c is now: put the cards where they rest, centre them in the stage, and say
+      // how far anything still sticks out past the room
       const settle = () => {
         let over = 0;
         for (let it = 0; it < 6; it++) {
@@ -102,20 +97,13 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
             l = Math.min(l, q.left); r = Math.max(r, q.right); tp = Math.min(tp, q.top); b = Math.max(b, q.bottom);
           });
           if (l === Infinity) return 0;
-          let off: number;
-          if (hand) {
-            // like cards held at the bottom of the screen: even the one in front runs off the
-            // bottom edge, so only the sides and the top have to stay inside
-            const front = cards[((Math.round(turn) % n) + n) % n].getBoundingClientRect();
-            off = sr.bottom + front.height * 0.16 - front.bottom;
-            over = Math.max(sr.left + mx - l, r - (sr.right - mx), sr.top + mt - (tp + off));
-            handY += off;
-          } else {
-            off = (sr.top + mt + sr.bottom - mb) / 2 - (tp + b) / 2; // centred in the room
-            over = Math.max(sr.left + mx - l, r - (sr.right - mx), sr.top + mt - tp, b - (sr.bottom - mb));
-            shiftY += off;
-          }
-          if (Math.abs(off) < 0.5) break;
+          const top = mt + (layout === "hand" ? c * 0.06 : 0); // the hand: a little room above (the card going round may swing up beside the title)
+          const offY = (sr.top + top + sr.bottom - mb) / 2 - (tp + b) / 2;
+          const offX = (sr.left + sr.right) / 2 - (l + r) / 2;
+          over = Math.max(sr.left + mx - l, r - (sr.right - mx), sr.top + top - tp, b - (sr.bottom - mb));
+          shiftY += offY;
+          if (layout === "hand") shiftX += offX; // the fan leans right, so centre what you see
+          if (Math.abs(offY) < 0.5 && Math.abs(offX) < 0.5) break;
         }
         return over;
       };
@@ -133,21 +121,15 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
       }
     };
 
-    /* ---- the hand's shape, for a card c px wide: how wide and tall the whole fan is (the two
-       cards on each side of the front one, and the front one raised and a little bigger, seen
-       a little nearer), and where its middle is, from the arc's top */
-    let handY = 0, shiftY = 0;
-    const HAND = { step: 7, stepPhone: 5, arc: 2.8, arcPhone: 2.6, raise: 0.22, grow: 0.14, near: 90 };
-    const fan = (cw: number, phone: boolean) => {
-      const step = ((phone ? HAND.stepPhone : HAND.step) * Math.PI) / 180;
-      const R = cw * (phone ? HAND.arcPhone : HAND.arc);
-      const half = (cw / 2) * (Math.cos(2 * step) + Math.sin(2 * step)); // a turned card's reach
-      const w = 2 * (R * Math.sin(2 * step) + half);
-      const nearK = DEPTH / (DEPTH - HAND.near);
-      const top = -cw * HAND.raise - (cw / 2) * (1 + HAND.grow) * nearK;
-      const bottom = R * (1 - Math.cos(2 * step)) + half;
-      return { w, h: bottom - top, cy: (top + bottom) / 2 };
-    };
+    /* ---- the hand's shape: a fan held at the bottom, like playing cards in a hand. Every card
+       turns round one point a little below the cards (where the hand holds them), each one a
+       step further to the right and lying on top of the one to its left, so the card furthest
+       right is the one in front, seen whole */
+    let shiftX = 0, shiftY = 0;
+    const HAND = { step: 11, stepPhone: 9, lean: 3, pivot: 0.62, rx: 6, layer: 8, raise: 0.05, grow: 0.04,
+      // the card going round: pulled out this far (card heights), turned this much further (deg),
+      // this much smaller at the top, and passing behind the fan this far out
+      out: { reach: 0.95, turn: 14, shrink: 0.2, back: 0.35 } };
 
     /* ---- the cursor, as -1..1 across the stage (for the desk's tip and the field's gust) */
     let mx = 0, my = 0, px = -1e4, py = -1e4;
@@ -170,12 +152,17 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
     let tipX = 0, tipY = 0;
     // field: a grid of 3 × 2 (2 × 3 on phones); the wave's and gust's smoothed strength per card
     const gust = cards.map(() => 0);
-    // hand: where the hand has turned to (in cards), where it's going, when it next steps
-    // each step eases out of rest and into the next (1.3 s), then the hand holds the new card
-    // in front for a while
-    let turn = 0, goal = 0, from = 0, stepAt = -1e9, nextStep = performance.now() + 2200, paused = false;
-    const STEP_MS = 1300, HOLD_MS = 3400;
-    const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+    // hand: how far it has rolled (in cards; +1 = every card one place to the right), where it's
+    // rolling to, and how fast. Every EVERY ms the hand rolls on one card, so it never stops and
+    // every card gets its turn in front. Each roll is one long, soft S-curve (ROLL_MS, eased in
+    // and out, so it starts and ends without a jolt) and the hand follows that curve on a light
+    // spring, which rounds off what's left. A sideways scroll or swipe moves the goal directly.
+    // card 0 starts in front (on the right)
+    let turn = n - 1, goal = n - 1, vel = 0, nextStep = performance.now() + 2000, paused = false;
+    let wheelAt = -1e9; // when the last sideways scroll came (snaps to a card after it stops)
+    let rollFrom = n - 1, rollAt = -1e9; // the roll under way: where it started, when
+    const EVERY = 4400, ROLL_MS = 2200, SPRING = 7; // ms between rolls; one roll's length; spring speed
+    const easeRoll = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2); // cubic in-out
 
     const rest = (i: number, t: number, dt: number, settled = false): Pose => {
       const phone = W < 700;
@@ -221,28 +208,48 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
           o: 1,
         };
       }
-      // hand: fanned on an arc round a point below the cards, like cards held in a hand. Each
-      // card is turned a little on its own axis too (the fan curves round you), so where two
-      // cards overlap the browser draws them in true depth: a card passing behind or in front
-      // of the next one slides through it gradually, it never jumps over it
-      let k = (((i - turn) % n) + n) % n; // 0 = in front
-      if (k > n / 2) k -= n; // -n/2 .. n/2, front in the middle
+      // hand: place 0 is the back card on the left, n-1 the front card on the right. Each card's
+      // place moves on as the hand rolls; between n-1 and n the front card goes round: it slides
+      // on to the right and down as it fades, then comes back in at the far left behind the rest
+      const s0 = (((i + turn) % n) + n) % n;
+      const wrap = Math.max(0, s0 - (n - 1)); // 0..1 while the front card goes round to the back
       const step = phone ? HAND.stepPhone : HAND.step;
-      const R = c * (phone ? HAND.arcPhone : HAND.arc);
-      const a = (k * step * Math.PI) / 180;
-      const front = smooth(1 - Math.abs(k)); // 1 for the card in front, easing off to its sides
-      // the card going round the back: it sinks behind the fan as it fades, and the next one
-      // rises in at the other end
-      const end = smooth((Math.abs(k) - (n / 2 - 0.95)) / 0.75);
+      const R = c * HAND.pivot; // from the hand to a card's middle (c is a card's height here; cards are 5 : 7)
+      const deg = Math.PI / 180;
+      if (wrap > 0) {
+        // the front card goes to the back like a real one: it's pulled up out of the front of the
+        // fan (and a little smaller, as if lifted towards you), and once it's clear of the others
+        // it drops behind them, swings over the top of the fan to the far left, and slides down
+        // into the back place. Solid the whole way; the others roll on one place underneath.
+        const up = smooth(wrap / 0.35), across = smooth((wrap - 0.34) / 0.42), down = smooth((wrap - 0.68) / 0.32);
+        const thF = HAND.lean + ((n - 1) / 2) * step, thB = HAND.lean - ((n - 1) / 2) * step;
+        const th = (thF + HAND.out.turn * up + (thB - HAND.out.turn - thF - HAND.out.turn) * across + HAND.out.turn * down) * deg;
+        const r = R + c * (HAND.out.reach * up - (HAND.out.reach - HAND.out.back) * across - HAND.out.back * down);
+        const rest1 = 1 - up; // what's left of the front card's raise
+        return {
+          x: r * Math.sin(th) + shiftX,
+          y: R - r * Math.cos(th) - rest1 * c * HAND.raise + shiftY,
+          // in front until it's clear of the fan, then behind every card until it's in place
+          z: wrap < 0.325 ? (n - 1) * HAND.layer + 30 : -2 * HAND.layer * (1 - down),
+          rx: HAND.rx,
+          ry: 0,
+          rz: th / deg,
+          s: (c / big) * (1 + rest1 * HAND.grow - HAND.out.shrink * up + HAND.out.shrink * 0.45 * across + HAND.out.shrink * 0.55 * down),
+          o: 1,
+        };
+      }
+      const a = (HAND.lean + (s0 - (n - 1) / 2) * step) * deg;
+      const front = smooth(1 - Math.abs(s0 - (n - 1))); // the card in front sits a touch higher
       return {
-        x: R * Math.sin(a),
-        y: handY + R * (1 - Math.cos(a)) - front * c * HAND.raise + end * c * 0.45,
-        z: front * HAND.near - Math.abs(k) * 22 - end * 60,
-        rx: 8,
-        ry: -k * 5,
-        rz: k * step,
+        x: R * Math.sin(a) + shiftX,
+        y: R * (1 - Math.cos(a)) - front * c * HAND.raise + shiftY,
+        // each card a layer above the one to its left, so the fan overlaps like real cards
+        z: s0 * HAND.layer + front * 30,
+        rx: HAND.rx,
+        ry: 0,
+        rz: a / deg,
         s: (c / big) * (1 + front * HAND.grow),
-        o: 1 - end,
+        o: 1,
       };
     };
 
@@ -256,11 +263,14 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
     /* ---- the lifted card */
     let open = -1, p = 0, target = 0;
     let hoverT = 0;
+    let wasIn = false, anchor = [Infinity, Infinity]; // has the pointer been inside the lifted card; where it rested when it lifted
     const lift = (i: number) => {
       if (open !== i) {
         if (open >= 0) cards[open].removeAttribute("data-lifted");
         open = i;
         p = Math.min(p, 0.25); // from a lifted card to another: the new one starts near its seat
+        wasIn = false;
+        anchor = [px, py];
       }
       target = 1;
       cards[i].setAttribute("data-lifted", "");
@@ -279,14 +289,24 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
       const t = now / 1000;
       tipX += (mx - tipX) * (1 - Math.exp(-dt * 3));
       tipY += (my - tipY) * (1 - Math.exp(-dt * 3));
-      if (layout === "hand" && !still) {
-        if (!paused && open < 0 && now >= nextStep && now - stepAt >= STEP_MS) {
-          from = turn;
-          goal = Math.round(turn) + 1;
-          stepAt = now;
-          nextStep = now + HOLD_MS;
+      if (layout === "hand") {
+        // rolls on by itself (also behind a lifted card), except while the pointer rests on a
+        // card to pick it or a sideways scroll is going on
+        if (!still && !paused && now >= nextStep && now - wheelAt > 1200) {
+          rollFrom = Math.round(goal);
+          goal = rollFrom + 1;
+          rollAt = now;
+          nextStep = now + EVERY;
         }
-        turn = from + (goal - from) * ease(Math.min(1, (now - stepAt) / STEP_MS));
+        if (now - wheelAt > 160 && !dragging) goal = Math.round(goal); // a scroll ends on a card
+        // where the hand should be now: along the roll's S-curve, or (scrolling) at the goal
+        const rolling = now - rollAt < ROLL_MS && now - wheelAt > 160 && !dragging;
+        const aim = rolling ? rollFrom + (goal - rollFrom) * easeRoll((now - rollAt) / ROLL_MS) : goal;
+        if (still) turn = goal;
+        else {
+          vel += (SPRING * SPRING * (aim - turn) - 2 * SPRING * vel) * dt;
+          turn += vel * dt;
+        }
       }
       // the lifted card glides out and back
       p += (target - p) * (1 - Math.exp(-dt * (still ? 30 : 7)));
@@ -327,28 +347,90 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
     };
 
     /* ---- input: rest on a card to lift it */
-    const enters = cards.map((card, i) => () => {
-      if (layout === "hand") paused = true;
+    const enters = cards.map((card, i) => (e: PointerEvent) => {
+      px = e.clientX; // enter comes before the pointer's move event: take its place from here
+      py = e.clientY;
       if (open >= 0 && p > 0.3) return; // a lifted card covers the rest
+      if (dragging || performance.now() - wheelAt < 300) return; // flipping through, not picking
+      // the hand finishing a roll slides cards under a resting pointer (and a resting hand
+      // jitters a little): that isn't pointing at the next card, so the card first pointed at
+      // stays the one that lifts until the pointer really moves on (AIM px)
+      if (hoverT && aimed >= 0 && aimed !== i && Math.hypot(px - aimAt[0], py - aimAt[1]) < AIM) return;
+      if (layout === "hand") paused = true;
+      aimed = i;
+      aimAt = [px, py];
       window.clearTimeout(hoverT);
       hoverT = window.setTimeout(() => {
+        hoverT = 0;
+        aimed = -1;
         lift(i);
         kick();
       }, HOLD);
     });
-    const leaves = cards.map(() => () => {
+    let aimed = -1, aimAt = [0, 0]; // the card the pointer is resting on, waiting to lift; where the pointer was
+    const AIM = 16;
+    const leaves = cards.map(() => (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      if (hoverT && Math.hypot(px - aimAt[0], py - aimAt[1]) < AIM) return; // the card slid away, the pointer didn't
       window.clearTimeout(hoverT);
+      hoverT = 0;
+      aimed = -1;
+      paused = false;
     });
+
+    /* ---- the hand: scroll sideways (trackpad, or shift + wheel) or swipe to flip the cards */
+    let dragging = false, dragX = 0, dragGoal = 0, dragged = false;
+    const wheel = (e: WheelEvent) => {
+      if (layout !== "hand") return;
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return; // up and down still scrolls the page
+      e.preventDefault();
+      goal -= dx / 140; // scrolling right moves the cards left
+      rollAt = -1e9;
+      wheelAt = performance.now();
+      nextStep = wheelAt + EVERY;
+      window.clearTimeout(hoverT);
+      kick();
+    };
+    const down = (e: PointerEvent) => {
+      if (layout !== "hand" || e.pointerType === "mouse") return;
+      dragging = true;
+      dragged = false;
+      dragX = e.clientX;
+      dragGoal = goal;
+    };
+    const drag = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragX;
+      if (Math.abs(dx) > 8) dragged = true;
+      goal = dragGoal + dx / 90;
+      wheelAt = performance.now();
+      nextStep = wheelAt + EVERY;
+      kick();
+    };
+    const up = () => {
+      if (!dragging) return;
+      dragging = false;
+      goal = Math.round(goal);
+    };
     cards.forEach((card, i) => {
       card.addEventListener("pointerenter", enters[i]);
       card.addEventListener("pointerleave", leaves[i]);
     });
-    // back: leaving the lifted card once it has fully grown, or leaving the stage
+    // back: once it has fully grown, leaving the lifted card after having been inside it. A card
+    // lifted from the side of the hand (or the edge of the desk) glides away from the pointer to
+    // the middle, so the pointer starts outside it: then it only goes back once the pointer has
+    // clearly moved on (60px from where it rested), never just because the card moved away
     const watch = (e: PointerEvent) => {
       move(e);
-      if (open < 0 || p < 0.95 || target === 0) return;
+      if (open < 0 || target === 0) return;
+      if (anchor[0] === Infinity) anchor = [e.clientX, e.clientY];
+      if (p < 0.95) return;
       const r = cards[open].getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) drop1();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (inside) wasIn = true;
+      else if (wasIn || Math.hypot(e.clientX - anchor[0], e.clientY - anchor[1]) > 60) drop1();
     };
     const out = () => {
       window.clearTimeout(hoverT);
@@ -357,6 +439,7 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
       if (open >= 0) drop1();
     };
     const tap = (e: MouseEvent) => {
+      if (dragged) return void (dragged = false); // the end of a swipe, not a tap
       const i = cards.findIndex((card) => card.contains(e.target as Node));
       if (i < 0) return open >= 0 && drop1();
       if (open === i && target === 1) return; // links inside a lifted card still work
@@ -377,6 +460,11 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
     stage.addEventListener("pointerleave", out);
     el.addEventListener("click", tap);
     window.addEventListener("keydown", key);
+    stage.addEventListener("wheel", wheel, { passive: false });
+    stage.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", drag, { passive: true });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
 
     const io = new IntersectionObserver(
       ([e]) => {
@@ -414,12 +502,17 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
       stage.removeEventListener("pointerleave", out);
       el.removeEventListener("click", tap);
       window.removeEventListener("keydown", key);
+      stage.removeEventListener("wheel", wheel);
+      stage.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", drag);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       window.removeEventListener("resize", fit);
     };
   }, [layout, n]);
 
   return (
-    <section ref={ref} id="about" className="cards" data-layout={layout} aria-label={title}>
+    <section ref={ref} id="about" data-crumb="about" className="cards" data-layout={layout} aria-label={title}>
       <header className="about-ring-head">
         <h2 className="deck-title">{title}</h2>
         <p className="deck-line">{line}</p>

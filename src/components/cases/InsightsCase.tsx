@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import type { CaseCopy } from "@/content/site";
-import { CaseFrame, Check, useFilm } from "./Film";
+import { CaseFrame, Check, HERO_ZOOM, useFilm } from "./Film";
 
 /* Actionable Insights, as a short teaser.
    Close on the bell's notification, "Save 14 400 kr a year". Review opens the insight: six
@@ -90,7 +90,7 @@ export function InsightsCase({ copy, hero = false }: { copy: CaseCopy; hero?: bo
       money.v = 0;
       render();
     };
-  }, { auto: hero });
+  }, { auto: hero, zoom: hero ? HERO_ZOOM : 1 });
 
   return (
     <CaseFrame slug="actionable-insights" copy={copy} hero={hero} frameRef={ref} handlers={handlers}>

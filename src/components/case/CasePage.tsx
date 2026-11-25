@@ -13,6 +13,7 @@ import { VeloryComCase } from "@/components/cases/VeloryComCase";
 import { StudioCase } from "@/components/cases/StudioCase";
 import { InsightsCase } from "@/components/cases/InsightsCase";
 import { board, caseStudies, site, type CaseMedia, type ImageSystem } from "@/content/site";
+import { Marker } from "./Marker";
 
 /* A case study's own page: the home page card, opened. Going in, the card grows until its
    film fills the window. Under it, the home page's look: a warm light grey page, white cards
@@ -51,8 +52,8 @@ export function CasePage({ slug }: { slug: string }) {
 
       <ViewTransition enter="case-rise" default="none">
         <div className="case-body" id="story">
-          <header className="case-head">
-            <p className="case-lead">{c.outcome}</p>
+          <header className="case-head" id="overview" data-chapter="overview">
+            <p className="case-lead">{markFirst(c.outcome)}</p>
           </header>
 
           <dl className="case-facts">
@@ -64,7 +65,7 @@ export function CasePage({ slug }: { slug: string }) {
             ))}
           </dl>
 
-          <section className="case-section">
+          <section className="case-section" id="problem" data-chapter="problem">
             <div className="case-split">
               <div className="case-text">
                 <p className="sr-only">The problem</p>
@@ -90,13 +91,15 @@ export function CasePage({ slug }: { slug: string }) {
             )}
           </section>
 
-          <figure className="case-quote">
-            <blockquote>“{c.insight.quote.replace(/^“|”$/g, "")}”</blockquote>
+          <figure className="case-quote" id="insight" data-chapter="insight">
+            <blockquote>
+              <Marker>“{c.insight.quote.replace(/^“|”$/g, "")}”</Marker>
+            </blockquote>
             <figcaption className="t-label">{c.insight.note}</figcaption>
           </figure>
 
           {c.salesMap && (
-            <section className="case-section">
+            <section className="case-section" id="approach" data-chapter="approach">
               <SectionHead eyebrow="From sales call to page" title={c.salesMap.title} />
               <ol className="case-map">
                 {c.salesMap.steps.map((st, i) => (
@@ -113,13 +116,13 @@ export function CasePage({ slug }: { slug: string }) {
           )}
 
           {c.journey.length > 0 && (
-            <section className="case-section">
+            <section className="case-section" id="journey" data-chapter="journey">
               <SectionHead eyebrow="The journey" title="How it came together" />
               <Journey steps={c.journey} />
             </section>
           )}
 
-          <section className="case-section">
+          <section className="case-section" id="decisions" data-chapter="decisions">
             <SectionHead eyebrow="Key decisions" title={`${["One", "Two", "Three", "Four", "Five"][c.decisions.length - 1] ?? c.decisions.length} decisions`} />
             <div className="case-stack">
               {c.decisions.map((d, i) => (
@@ -136,7 +139,7 @@ export function CasePage({ slug }: { slug: string }) {
 
           {/* the same page at each breakpoint, side by side at their real widths */}
           {c.breakpoints && (
-            <section className="case-section">
+            <section className="case-section" id="screens" data-chapter="screens">
               <SectionHead eyebrow="Breakpoints" title={c.breakpoints.title} />
               <p className="case-p case-p-big case-hood-lead">{c.breakpoints.lead}</p>
               <div className="case-bp">
@@ -157,7 +160,7 @@ export function CasePage({ slug }: { slug: string }) {
           {c.imageSystem && <ImageSystemSection s={c.imageSystem} />}
 
           {c.underHood && (
-            <section className="case-section">
+            <section className="case-section" id="build" data-chapter="build">
               <SectionHead eyebrow="Under the hood" title={c.underHood.title} />
               <p className="case-p case-p-big case-hood-lead">{c.underHood.lead}</p>
               <div className="case-stats">
@@ -171,7 +174,7 @@ export function CasePage({ slug }: { slug: string }) {
             </section>
           )}
 
-          <section className="case-section">
+          <section className="case-section" id="results" data-chapter="results">
             <SectionHead eyebrow="Results" title="What it changed" />
             {/* the one loud moment: each result as a huge number across the page */}
             <div className="case-results">
@@ -202,7 +205,7 @@ export function CasePage({ slug }: { slug: string }) {
             </div>
           </section>
 
-          <section className="case-section">
+          <section className="case-section" id="learned" data-chapter="learned">
             <div className="case-learned">
               <h2 className="case-h2">What I learned</h2>
               {c.reflection.map((p, i) => (
@@ -215,7 +218,7 @@ export function CasePage({ slug }: { slug: string }) {
 
           {/* furthest down: everything else worth seeing, a full wall of screens and Studio images */}
           {c.wall && (
-            <section className="case-section case-wall">
+            <section className="case-section case-wall" id="gallery" data-chapter="gallery">
               <SectionHead eyebrow="Gallery" title={c.wall.title} />
               <p className="case-p case-p-big case-hood-lead">{c.wall.lead}</p>
               <ScreenWall rows={c.wall.rows} />
@@ -224,7 +227,10 @@ export function CasePage({ slug }: { slug: string }) {
 
           {/* the way on: the next case first and biggest, its card as on the home page; then the
               live site and a talk */}
-          <nav className="case-end" aria-label="Where to next">
+          <nav className="case-end" id="next" data-chapter="next" aria-label="Where to next">
+            {/* a sunflower resting on the next case, whole; it turns as you point at the card */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="case-next-sun" src="/images/home/sunflowers/sf-open.webp" alt="" aria-hidden="true" loading="lazy" />
             <Link href={`/work/${next.slug}`} transitionTypes={["nav-forward"]} className="case-card case-next">
               <span className="case-next-words">
                 <span className="case-next-kicker">Next case</span>
@@ -267,6 +273,18 @@ export function CasePage({ slug }: { slug: string }) {
         </div>
       </ViewTransition>
     </main>
+  );
+}
+
+/* a paragraph's first sentence under the sunflower highlighter; the rest as it was */
+function markFirst(text: string) {
+  const m = text.match(/^(.+?[.!?])(\s+[\s\S]*)?$/);
+  if (!m) return <Marker>{text}</Marker>;
+  return (
+    <>
+      <Marker>{m[1]}</Marker>
+      {m[2] ?? ""}
+    </>
   );
 }
 

@@ -14,11 +14,10 @@ export const site = {
     "Product designer in Stockholm who designs and builds websites and digital products, from user research to the live site.",
   city: "Stockholm",
   coords: { lat: "59.33° N", lng: "18.07° E" },
-  // TODO: replace with your real addresses
-  email: "hello@example.com",
-  linkedin: "https://www.linkedin.com/in/your-handle",
+  email: "gammeltoftlisa@gmail.com",
+  linkedin: "https://www.linkedin.com/in/lisa-gammeltoft-8b6932178/",
   github: "https://github.com/lisagammeltoft2002-web",
-  cv: "/cv.pdf",
+  cv: "/cv.pdf", // TODO: public/cv.pdf is still a placeholder; replace it with the real CV
   year: 2026,
   status: "Open to roles at UX and creative studios",
   portrait: { src: "/images/portrait.jpg", alt: "Lisa Gammeltoft by the water in Stockholm" },

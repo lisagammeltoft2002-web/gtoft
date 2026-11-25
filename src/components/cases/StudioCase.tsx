@@ -1,7 +1,7 @@
 "use client";
 
 import type { CaseCopy } from "@/content/site";
-import { CaseFrame, Check, useFilm } from "./Film";
+import { CaseFrame, Check, HERO_ZOOM, useFilm } from "./Film";
 
 /* Velory Studio, as a product video.
    Close on the composer: a prompt types itself, the @Brand kit tag snaps in. The cursor
@@ -71,7 +71,7 @@ export function StudioCase({ copy, hero = false }: { copy: CaseCopy; hero?: bool
     tl.to(k.q("[data-cursor]"), { autoAlpha: 0, duration: 0.3 }, 11.7);
     k.done(12.1);
     tl.set({}, {}, 12.8);
-  }, { auto: hero });
+  }, { auto: hero, zoom: hero ? HERO_ZOOM : 1 });
 
   return (
     <CaseFrame slug="velory-studio" copy={copy} hero={hero} frameRef={ref} handlers={handlers}>

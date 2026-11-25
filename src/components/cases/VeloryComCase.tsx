@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import type { CaseCopy } from "@/content/site";
-import { CaseFrame, useFilm } from "./Film";
+import { CaseFrame, HERO_ZOOM, useFilm } from "./Film";
 
 /* velory.com, before and after. A new browser tab, its search field empty. The cursor clicks
    it, types velory.com and presses enter; the OLD site loads, then a line sweeps in from the
@@ -97,7 +97,7 @@ export function VeloryComCase({ copy, hero = false }: { copy: CaseCopy; hero?: b
     k.cam(FIELD[0], FIELD[1] - 10, 1.7, 0.2, 1.0);
     k.cursor(FIELD[0] - 40, FIELD[1] + 4, 0.3, 0.8);
     k.click("[data-field]", 1.15);
-    tl.to(q("[data-field]"), { boxShadow: "0 0 0 1.5px var(--f-accent), 0 8px 20px -12px rgb(28 27 25 / 0.3)", duration: 0.2 }, 1.2);
+    tl.to(q("[data-field]"), { boxShadow: "0 0 0 1.5px var(--f-accent)", duration: 0.2 }, 1.2);
     k.hide("[data-url-ph]", 1.2, 0.1);
     tl.fromTo(q("[data-caret]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 1.2);
     k.type("[data-url]", "velory.com", 1.35, 0.7);
@@ -145,7 +145,7 @@ export function VeloryComCase({ copy, hero = false }: { copy: CaseCopy; hero?: b
       line.s = 100;
       draw();
     };
-  }, { auto: hero, stretch: true });
+  }, { auto: hero, stretch: true, zoom: hero ? HERO_ZOOM : 1 });
 
   /* your arrow, measured against the site as it is drawn (the camera's zoom included) */
   useEffect(() => {

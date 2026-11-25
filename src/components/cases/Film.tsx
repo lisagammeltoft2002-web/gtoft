@@ -16,6 +16,9 @@ gsap.registerPlugin(TextPlugin);
    it holds its last frame, and its yellow arrow starts to pop: the way in. When the pointer
    leaves it fades back to its first frame. */
 
+/** the case page hero keeps the camera this much further back than the home page card */
+export const HERO_ZOOM = 0.7;
+
 const W = 600;
 const H = 340;
 /** the app window every film is drawn in (left, top, right, bottom): the camera never shows past it */
@@ -69,10 +72,13 @@ function rewind(tl: gsap.core.Timeline, fade: HTMLElement, reset: () => void) {
 /** auto: the case page hero, which opens on the last frame (no replay); otherwise it plays while pointed at.
     stretch: the app window takes the stage's own shape (its height follows the stage), so at
     full view it fits exactly, like a real page in a browser, instead of being cropped at the
-    sides; the window's world height is written to --win-h on the frame. */
+    sides; the window's world height is written to --win-h on the frame.
+    zoom: below 1 the camera stays further back (the case page hero: its close-ups zoom in
+    less, so more of the app fits); it may then pull back a touch past the app window too, so
+    the window reads as a white panel on the grey, like on the home page cards. */
 export function useFilm(
   build: (k: Kit) => (() => void) | void,
-  { auto = false, stretch = false }: { auto?: boolean; stretch?: boolean } = {},
+  { auto = false, stretch = false, zoom = 1 }: { auto?: boolean; stretch?: boolean; zoom?: number } = {},
 ) {
   const ref = useRef<HTMLElement>(null);
   const ctl = useRef<{ play: () => void; stop: () => void } | null>(null);
@@ -120,9 +126,14 @@ export function useFilm(
           // stretched, the window has the stage's shape: zoom 1 is the whole window, edge to edge
           // (a stage narrower than the world would otherwise cut its sides)
           const fit = Math.max(r.width / (s0 * (R - L)), r.height / (s0 * (bottom - T)));
-          const z = stretch ? Math.max(c.z * fit, fit) : Math.max(c.z, fit);
+          // zoomed out (hero): at most this far back, a slim grey margin round the window
+          const floor = zoom < 1 ? fit * 0.93 : fit;
+          const z = stretch ? Math.max(c.z * fit * zoom, floor) : Math.max(c.z * zoom, floor);
           const hw = r.width / (s0 * z) / 2, hh = r.height / (s0 * z) / 2;
-          return { x: Math.min(Math.max(c.x, L + hw), R - hw), y: Math.min(Math.max(c.y, T + hh), bottom - hh), z };
+          // a view wider (or taller) than the window stays centred on it
+          const x = 2 * hw >= R - L ? (L + R) / 2 : Math.min(Math.max(c.x, L + hw), R - hw);
+          const y = 2 * hh >= bottom - T ? (T + bottom) / 2 : Math.min(Math.max(c.y, T + hh), bottom - hh);
+          return { x, y, z };
         };
         const t = tl.time();
         let c = fence(first);
@@ -291,7 +302,7 @@ function Cursor() {
       <svg data-cursor-art="" width="17" height="22" viewBox="0 0 17 22" style={{ transformOrigin: "1px 1px", display: "block" }}>
         <path
           d="M1.5 1.5v16.2l4.1-3.9 2.9 6.4 2.9-1.3-2.8-6.2h5.7z"
-          fill="#1c1b19"
+          fill="#34322e"
           stroke="#fff"
           strokeWidth="1.4"
           strokeLinejoin="round"

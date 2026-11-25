@@ -2,13 +2,13 @@ import { type Tile as BoardTile } from "@/components/Board";
 import { CaseRail } from "@/components/home/CaseRail";
 import { AboutSection } from "@/components/home/AboutSection";
 import { SunFooter } from "@/components/home/SunFooter";
+import { TypeLine } from "@/components/TypeLine";
 import { Hobbies } from "@/components/Hobbies";
 import { BottomText } from "@/components/BottomText";
 import { WindyField } from "@/components/WindyField";
 import { VeloryComCase } from "@/components/cases/VeloryComCase";
 import { StudioCase } from "@/components/cases/StudioCase";
 import { InsightsCase } from "@/components/cases/InsightsCase";
-import { Arrow } from "@/components/cases/Film";
 import { Tile } from "@/components/tiles/Tile";
 import { NameTile } from "@/components/tiles/NameTile";
 import { PortraitTile } from "@/components/tiles/PortraitTile";
@@ -113,25 +113,19 @@ const cases = tiles.filter((t) => t.own).map((t) => ({ id: t.id, node: t.node, p
 export default function Home() {
   return (
     <main className="home">
-      <section className="home-first" aria-label="Introduction">
+      <section className="home-first" id="work" data-crumb="work" aria-label="Introduction">
         {/* the case pages' hero, at home: the name big, what she does under it, the longer
             line on the right with the way down */}
         <header className="home-intro">
           <div className="home-intro-main">
-            <h1 className="home-name">{site.name}</h1>
+            <TypeLine as="h1" now className="home-name" text={site.name} />
             <p className="home-title">{board.title}</p>
-          </div>
-          <div className="home-intro-side">
-            <p className="home-line">{site.positioning}</p>
-            <a href="#about" className="case-cta home-down" aria-label="More about me">
-              <Arrow down />
-            </a>
           </div>
         </header>
         <CaseRail items={cases} />
       </section>
       <AboutSection items={aboutMe} title={board.about.hello} line={about.hello} />
-      <SunFooter title={contact.title} email={site.email} linkedin={site.linkedin} name={site.name} year={site.year} />
+      <SunFooter title={contact.title} email={site.email} linkedin={site.linkedin} cv={site.cv} name={site.name} year={site.year} />
     </main>
   );
 }
