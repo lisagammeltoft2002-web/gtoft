@@ -264,7 +264,9 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
     let open = -1, p = 0, target = 0;
     let hoverT = 0;
     let wasIn = false, anchor = [Infinity, Infinity]; // has the pointer been inside the lifted card; where it rested when it lifted
+    let liftY = 0, scrollAt = -1e9; // the page's scroll when a card lifted; when the page last scrolled
     const lift = (i: number) => {
+      liftY = window.scrollY;
       if (open !== i) {
         if (open >= 0) cards[open].removeAttribute("data-lifted");
         open = i;
@@ -318,7 +320,12 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
       }
       const sr = stage.getBoundingClientRect();
       const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-      const ox = vw / 2 - (sr.left + sr.width / 2), oy = vh / 2 - (sr.top + sr.height / 2);
+      // the lifted card goes to the middle of the screen, but never out of its section: while
+      // the section scrolls away, the card stays inside it (and goes back, see scrolled)
+      const er = el.getBoundingClientRect(), half = (big * LIFT.s) / 2;
+      const lo = er.top + half, hi = er.bottom - half;
+      const cy = lo <= hi ? Math.min(Math.max(vh / 2, lo), hi) : (er.top + er.bottom) / 2;
+      const ox = vw / 2 - (sr.left + sr.width / 2), oy = cy - (sr.top + sr.height / 2);
       const poses = cards.map((_, i) => rest(i, t, dt));
       cards.forEach((card, i) => {
         let q = poses[i];
@@ -352,6 +359,7 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
       py = e.clientY;
       if (open >= 0 && p > 0.3) return; // a lifted card covers the rest
       if (dragging || performance.now() - wheelAt < 300) return; // flipping through, not picking
+      if (performance.now() - scrollAt < 300) return; // the page scrolling cards under the pointer, not picking
       // the hand finishing a roll slides cards under a resting pointer (and a resting hand
       // jitters a little): that isn't pointing at the next card, so the card first pointed at
       // stays the one that lifts until the pointer really moves on (AIM px)
@@ -456,6 +464,17 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
         kick();
       }
     };
+    // scrolling the page: a card waiting to lift doesn't, and a lifted one goes back once the
+    // page has moved on (so it never follows the screen out of the section)
+    const scrolled = () => {
+      scrollAt = performance.now();
+      window.clearTimeout(hoverT);
+      hoverT = 0;
+      aimed = -1;
+      if (open >= 0 && target === 1 && Math.abs(window.scrollY - liftY) > 40) drop1();
+      if (open >= 0) kick();
+    };
+    window.addEventListener("scroll", scrolled, { passive: true });
     window.addEventListener("pointermove", watch, { passive: true });
     stage.addEventListener("pointerleave", out);
     el.addEventListener("click", tap);
@@ -498,6 +517,7 @@ export function AboutCards({ items, layout, title, line }: { items: Item[]; layo
         card.removeEventListener("pointerenter", enters[i]);
         card.removeEventListener("pointerleave", leaves[i]);
       });
+      window.removeEventListener("scroll", scrolled);
       window.removeEventListener("pointermove", watch);
       stage.removeEventListener("pointerleave", out);
       el.removeEventListener("click", tap);

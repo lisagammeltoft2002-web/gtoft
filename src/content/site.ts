@@ -35,7 +35,7 @@ export type CaseCopy = { title: string; role: string; metrics: { figure: string;
 
 /* The board's own words (the rectangles on the home page). */
 export const board = {
-  title: "Product designer who builds",
+  title: "Product Engineer",
   hello: "Hi, I’m Lisa.",
   now: {
     role: "Product engineer at Velory.",
@@ -546,6 +546,33 @@ export const caseStudies: CaseStudy[] = [
       { value: "1 min", label: "for a banner" },
       { value: "~90 h", label: "saved in 3 weeks" },
     ],
+    wall: {
+      title: "Made in Studio",
+      lead: "Banners, posts, a one-pager, a deck and website images. Everything comes out in light and dark, all made in Velory Studio.",
+      rows: [
+        [
+          { src: "/images/work/velory-studio/landscape.webp", alt: "Banner: everything ready for the first day", kind: "studio" },
+          { src: "/images/work/velory-studio/a4.webp", alt: "One-pager: renew every laptop before it slows anyone down", kind: "studio", ratio: 0.7070 },
+          { src: "/images/work/velory-studio/slide-01.webp", alt: "Slide: IT work that runs itself", kind: "studio" },
+          { src: "/images/work/velory-studio/square.webp", alt: "Post: everything ready for the first day", kind: "studio", ratio: 1.0000 },
+          { src: "/images/work/velory-studio/wide169-white.webp", alt: "Website image: this week's returns and one offboarding", kind: "studio" },
+        ],
+        [
+          { src: "/images/work/velory-studio/slide-02.webp", alt: "Slide: every workflow, three parts", kind: "studio" },
+          { src: "/images/work/velory-studio/it-spend-light.webp", alt: "Website image: software spend, with unused licences reclaimed", kind: "studio" },
+          { src: "/images/work/velory-studio/slide-03.webp", alt: "Slide: one request, nobody chasing it", kind: "studio" },
+          { src: "/images/work/velory-studio/slide-04.webp", alt: "Slide: 214 workflow runs this month", kind: "studio" },
+          { src: "/images/work/velory-studio/slide-06.webp", alt: "Slide: let it run itself", kind: "studio" },
+        ],
+        [
+          { src: "/images/work/velory-studio/landscape-dark.webp", alt: "Banner, dark: everything ready for the first day", kind: "studio" },
+          { src: "/images/work/velory-studio/a4-dark.webp", alt: "One-pager, dark: renew every laptop", kind: "studio", ratio: 0.7070 },
+          { src: "/images/work/velory-studio/it-spend-dark.webp", alt: "Website image, dark: software spend", kind: "studio" },
+          { src: "/images/work/velory-studio/square-dark.webp", alt: "Post, dark: everything ready for the first day", kind: "studio", ratio: 1.0000 },
+          { src: "/images/work/velory-studio/wide169-dark-bg.webp", alt: "Website image, dark: returns and one offboarding", kind: "studio" },
+        ],
+      ],
+    },
     reflection: [
       "Solve one narrow problem really well, then grow only where people pull. And a company tool can’t depend on one person’s laptop, so the last phase moved everything into the browser.",
     ],

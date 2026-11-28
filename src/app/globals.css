@@ -1388,7 +1388,11 @@ html:has(.home) body { overflow: visible; overflow-x: clip; }
 .intro { position: fixed; inset: 0; z-index: 70; background: #f2f0ec; display: none; }
 html[data-intro="play"] .intro, html[data-intro="done"] .intro { display: block; }
 html[data-intro="done"] .intro { background: transparent; pointer-events: none; } /* the page rises in behind */
-.intro-flower { position: absolute; left: 50%; top: 50%; width: 90vmin; height: 90vmin; opacity: 0; will-change: transform, opacity; user-select: none; -webkit-user-drag: none; }
+.intro-flower { position: absolute; left: 50%; top: 50%; width: 90vmin; height: 90vmin; will-change: transform, opacity; }
+.intro-body { position: absolute; inset: 0; will-change: transform; }
+.intro-layer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; will-change: transform, opacity; user-select: none; -webkit-user-drag: none; }
+/* the same picture again, showing only its seed disk (≈18 % of the width), soft edge so no seam */
+.intro-disk { -webkit-mask-image: radial-gradient(circle closest-side, #000 35%, transparent 37.5%); mask-image: radial-gradient(circle closest-side, #000 35%, transparent 37.5%); }
 html[data-intro="play"] .site-pill-bg, html[data-intro="play"] .site-logo, html[data-intro="play"] .site-mark { opacity: 0; }
 html[data-intro="play"] main { opacity: 0; transform: translateY(22px); }
 html[data-intro="done"] main { transition: opacity 0.9s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -1414,6 +1418,9 @@ html[data-intro="done"] main { transition: opacity 0.9s ease, transform 1.2s cub
 
 /* room for the bar at the top of each page */
 .home-intro { padding-top: calc(var(--bar) + clamp(24px, 7svh, 90px)); }
+/* the name and "Product Engineer" in the middle of the page */
+.home-intro { justify-content: center; text-align: center; }
+.home-intro-main { display: grid; justify-items: center; }
 /* a case's film: inside the page's side margins (the same column as the words), a calm
    16 : 10 screen that never takes more than the window under the menu */
 .case-hero .film-stage {
@@ -1426,3 +1433,77 @@ html[data-intro="done"] main { transition: opacity 0.9s ease, transform 1.2s cub
 .case-end { position: relative; }
 .case-next-sun { position: absolute; z-index: 2; top: clamp(-52px, -4vw, -34px); right: clamp(24px, 6%, 80px); width: clamp(68px, 7vw, 100px); height: auto; pointer-events: none; transform: rotate(-12deg); transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .case-end:has(.case-next:hover, .case-next:focus-visible) .case-next-sun { transform: rotate(16deg) translateY(-4px); }
+
+/* ---- Velory Studio's film (cases/StudioFilm): white, edge to edge; nothing fades, every part
+   turns into another. World px; the world is scaled to cover the stage */
+.film-stage.sx-stage { background: #fff; }
+.sx-world { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+.sx-cam { position: absolute; inset: 0; transform-origin: 320px 200px; }
+.sx-drift { position: absolute; inset: 0; }
+.sx-stage p { margin: 0; }
+.sx-made { position: absolute; z-index: 1; overflow: hidden; border-radius: 6px; }
+.sx-made-in { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 6px; overflow: hidden; }
+.sx-made-in img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the message: one row that hugs its text (the send button inside), centred, so it grows out
+   to both sides as the words come */
+.sx-pill { position: absolute; left: 0; top: 0; width: 640px; height: 400px; display: flex; align-items: center; justify-content: center; }
+.sx-pill-in { display: flex; align-items: center; height: 22px; box-sizing: border-box; padding: 0 4px; border-radius: 11px; background: #fff; box-shadow: 0 0 0 0.5px #dcd8d1; }
+/* the written words: a window that opens as the letters come, each letter its own span */
+.sx-pill-text { display: block; overflow: hidden; font-size: 6.2px; line-height: 1; color: #34322e; }
+.sx-line { display: inline-block; padding: 1px 6px; white-space: pre; font-feature-settings: "liga" 0, "calt" 0; font-kerning: none; }
+.sx-ch { position: relative; white-space: pre; }
+.vx-words { display: block; overflow: hidden; }
+.sx-pill .sx-btn { position: relative; overflow: hidden; flex: none; width: 14px; height: 14px; }
+.sx-pill-in { position: relative; }
+.sx-ring { position: absolute; right: 4px; top: 4px; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 0.6px #34322e; opacity: 0; pointer-events: none; }
+/* dark mode: the whole wall again, dark, over everything but the cursor */
+.sx-dark { position: absolute; z-index: 5; background: #0c0d0e; }
+.sx-dark-in { position: absolute; width: 640px; height: 400px; }
+.sx-dark .sx-made-in, .sx-dark .sx-made { position: absolute; }
+.sx-btn { display: grid; place-items: center; border-radius: 50%; background: #34322e; color: #fff; }
+.sx-btn svg { display: block; }
+/* the message box as one card (it turns away), and the banner that turns in */
+.sx-msg { position: absolute; inset: 0; z-index: 2; }
+.sx-banner { z-index: 1; }
+.sx-banner img { display: block; width: 100%; height: 100%; }
+/* a card with only its film (no words under it): the film fills the whole card, and the
+   whole card is the way in */
+.lin-tile[data-bare] { grid-template-rows: minmax(0, 1fr); cursor: pointer; }
+.lin-tile[data-bare] .film-stage { margin: 0; border-radius: inherit; outline: none; }
+.case-cover { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.case-cover:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+
+/* ---- velory.com's film (cases/VeloryFilm): Lisa's process down one line, on white. Nothing
+   fades: every stop grows out of a dot on the line. World px */
+.film-stage.vx-stage { background: #fff; }
+.vx-world { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+.vx-cam { position: absolute; left: 0; top: 0; width: 640px; height: 620px; transform-origin: 0 0; }
+.vx-stage p { margin: 0; }
+.vx-line { position: absolute; left: 0; top: 0; overflow: visible; }
+.vx-line path { fill: none; stroke: #d6d2cb; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 1; }
+.vx-ask { position: absolute; left: 0; width: 640px; top: 64px; display: flex; justify-content: center; align-items: flex-start; }
+.vx-avatar { display: grid; place-items: center; flex: none; width: 12px; height: 12px; margin-top: 16px; border-radius: 50%; background: #34322e; color: #fff; font-size: 6px; font-weight: 500; }
+/* the thought: two small dots rising from the avatar to a one-row bubble that hugs its words
+   (the same row as Studio's message) */
+.vx-puff { flex: none; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.5px #dcd8d1; transform-origin: 50% 50%; }
+.vx-puff-1 { width: 3px; height: 3px; margin: 13px 0 0 3px; }
+.vx-puff-2 { width: 5px; height: 5px; margin: 7px 2px 0 2px; }
+.vx-bubble { transform-origin: 0 100%; min-width: 22px; height: 22px; box-sizing: border-box; display: flex; align-items: center; margin: 0; padding: 0 4px; border-radius: 11px; background: #fff; box-shadow: 0 0 0 0.5px #dcd8d1; white-space: nowrap; font-size: 6.2px; line-height: 1; color: #34322e; }
+.vx-voice { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 5px; width: 54px; height: 20px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 0.5px #dcd8d1; color: #34322e; }
+.vx-wave { display: flex; align-items: center; gap: 1.6px; height: 9px; }
+.vx-wave i { display: block; width: 1.5px; height: 100%; border-radius: 1px; background: #34322e; transform: scaleY(0.35); animation: vx-talk 0.9s ease-in-out infinite alternate; }
+@keyframes vx-talk { to { transform: scaleY(1); } }
+.vx-note { position: absolute; z-index: 2; display: grid; place-items: center; box-sizing: border-box; padding-left: 4px; border-radius: 5px; background: #fff; box-shadow: 0 0 0 0.5px #dcd8d1, inset 4px 0 0 #f5d04f; font-size: 9px; font-weight: 500; letter-spacing: -0.02em; color: #34322e; overflow: hidden; }
+.vx-screen { position: absolute; z-index: 1; transform-origin: 50% 50%; overflow: hidden; border-radius: 5px; background: #fff; box-shadow: 0 0 0 0.5px #dcd8d1; }
+.vx-screen img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.vx-card { position: absolute; z-index: 2; perspective: 700px; transform-origin: 50% 0; }
+.vx-spin { position: absolute; inset: 0; transform-style: preserve-3d; }
+.vx-face { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 0 0 0.5px #dcd8d1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.vx-face img { position: absolute; left: 0; width: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.vx-back { transform: rotateY(180deg); background: #f6f5f2; }
+.vx-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 2.5px; padding-left: 6px; background: #fff; box-shadow: 0 0.5px 0 #e6e3de; }
+.vx-bar i { display: block; width: 3px; height: 3px; border-radius: 50%; background: #dcd8d1; }
+.vx-dot { position: absolute; z-index: 3; display: grid; place-items: center; background: #34322e; box-shadow: 0 0 0 0.5px #dcd8d1; }
+.vx-dot i { display: block; width: 5px; height: 5px; border-radius: 50%; background: #34322e; }
+.vx-tip { position: absolute; left: 0; top: 0; z-index: 2; width: 5px; height: 5px; border-radius: 50%; background: #34322e; }
+@media (prefers-reduced-motion: reduce) { .vx-wave i { animation: none; } }

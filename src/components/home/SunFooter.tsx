@@ -9,7 +9,7 @@ import { TypeLine } from "@/components/TypeLine";
    in a band underneath, never over the words. The flowers are real heads lifted out of the
    photos and cleaned so nothing of the field behind them shows (no leaves, no green between
    the petals). arrange() below measures the words and places each flower clear of them on
-   every screen; the outer ones grow in from past the left, right and bottom edges. They stand at
+   every screen; the outer ones grow in from past the left and right edges (whole at the bottom). They stand at
    three depths: the ones further back are smaller and a little out of focus, like in the
    photos; the near ones are sharp and cast a soft shadow on the page. As the footer scrolls
    into view they bloom where they stand, the far ones first. Then they sway, and like
@@ -71,7 +71,7 @@ const LOOK = 16; // most a flower turns towards the cursor, degrees (near ones; 
 const SWAY = 2.4; // degrees of sway (far ones a little more: thinner stems)
 const ROOM = 12; // px every flower keeps from the footer's edges
 const GAP = 22; // px every flower keeps from the words
-const BLEED = 0.4; // share of a flower that may grow in from past the left, right or bottom edge
+const BLEED = 0.4; // share of a flower that may grow in from past the left or right edge
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -108,14 +108,14 @@ function arrange(foot: HTMLElement) {
       const tx = ((f.tuck.x - 50) / 100) * w, ty = ((f.tuck.y - 50) / 100) * h, tw = (f.tuck.w / 100) * w / 2 + 6;
       return { l: Math.max(hx, tw - tx), r: Math.max(hx, tx + tw), t: Math.max(hy, tw - ty), b: Math.max(hy, ty + tw) };
     };
-    // the box this side gives the flower (x0..x1, y0..y1 for its centre's reach). The outer
-    // edges reach past the footer: flowers there grow in from off screen
+    // the box this side gives the flower (x0..x1, y0..y1 for its centre's reach). The left and
+    // right edges reach past the footer: flowers there grow in from off screen
     let w = f.k * S;
     const boxFor = (w: number) => {
       const out = w * BLEED;
-      return side === "l" ? { x0: -out, x1: cl - GAP, y0: ROOM, y1: H + out }
-        : side === "r" ? { x0: cr + GAP, x1: W + out, y0: ROOM, y1: H + out }
-        : { x0: -out, x1: W + out, y0: cb + GAP, y1: H + out };
+      return side === "l" ? { x0: -out, x1: cl - GAP, y0: ROOM, y1: H - ROOM }
+        : side === "r" ? { x0: cr + GAP, x1: W + out, y0: ROOM, y1: H - ROOM }
+        : { x0: -out, x1: W + out, y0: cb + GAP, y1: H - ROOM };
     };
     // smaller if it can't fit across its side at all
     for (let n = 0; n < 8; n++) {
@@ -141,9 +141,10 @@ function arrange(foot: HTMLElement) {
       cx = lerp(a, z, u);
       cy = lerp(box.y1 - e.b, box.y0 + e.t, f.v);
     }
-    // never further out than BLEED past the left, right or bottom edge; whole at the top
+    // never further out than BLEED past the left or right edge; whole at the top and the
+    // bottom (scrolling past the end never shows a flower cut off)
     cx = Math.min(Math.max(cx, e.l - w * BLEED), W + w * BLEED - e.r);
-    cy = Math.min(Math.max(cy, ROOM + e.t), H + w * BLEED - e.b);
+    cy = Math.min(Math.max(cy, ROOM + e.t), H - ROOM - e.b);
     // clear of the words: if it still reaches over them, move it out the nearest way it may
     const over = cx + e.r > cl - GAP && cx - e.l < cr + GAP && cy + e.b > ct - GAP && cy - e.t < cb + GAP;
     if (over) {

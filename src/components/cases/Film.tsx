@@ -318,13 +318,10 @@ function Cursor() {
    and the arrow points down to the story. The name and the arrow each have their own
    view-transition name, so while the tile grows into the page they glide to their new places
    at the same size. */
-export function CaseWords({ copy, slug, hero = false }: { copy: CaseCopy; slug: string; hero?: boolean }) {
+/* going in: the tile lifts, then the board is pushed away and the tile opens */
+function useOpenCase(slug: string) {
   const router = useRouter();
-  const m = copy.metrics[0];
-  const Title = hero ? "h1" : "p";
   const href = `/work/${slug}`;
-
-  /* going in: the tile lifts, then the board is pushed away and the tile opens */
   const open = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -333,6 +330,13 @@ export function CaseWords({ copy, slug, hero = false }: { copy: CaseCopy; slug: 
     e.currentTarget.closest(".lin-tile")?.classList.add("is-lifting");
     window.setTimeout(() => router.push(href, { transitionTypes: ["nav-forward"] }), still ? 0 : 170);
   };
+  return { href, open };
+}
+
+export function CaseWords({ copy, slug, hero = false }: { copy: CaseCopy; slug: string; hero?: boolean }) {
+  const m = copy.metrics[0];
+  const Title = hero ? "h1" : "p";
+  const { href, open } = useOpenCase(slug);
 
   return (
     <div className="lin-words">
@@ -385,14 +389,21 @@ export function CaseFrame({
   frameRef,
   handlers,
   children,
+  stage,
+  bare = false,
 }: {
   slug: string;
   copy: CaseCopy;
   hero?: boolean;
-  frameRef: React.Ref<HTMLElement>;
-  handlers: Record<string, unknown>;
-  children: React.ReactNode;
+  frameRef?: React.Ref<HTMLElement>;
+  handlers?: Record<string, unknown>;
+  children?: React.ReactNode;
+  /** a film with its own stage (instead of the shared camera world) */
+  stage?: React.ReactNode;
+  /** on the board: only the film, edge to edge, no words under it; the whole card is the way in */
+  bare?: boolean;
 }) {
+  const plain = bare && !hero;
   return (
     <ViewTransition name={`case-${slug}`} share="case-morph" default="none">
       <article
@@ -400,13 +411,19 @@ export function CaseFrame({
         className={`lin-tile film ${hero ? "case-hero" : ""}`}
         aria-label={`${copy.title}: ${copy.role}`}
         data-case={slug}
+        data-bare={plain ? "" : undefined}
         {...(hero ? {} : { "data-push": "", ...handlers })}
       >
-        <FilmStage>{children}</FilmStage>
-        <CaseWords copy={copy} slug={slug} hero={hero} />
+        {stage ?? <FilmStage>{children}</FilmStage>}
+        {plain ? <CaseCover copy={copy} slug={slug} /> : <CaseWords copy={copy} slug={slug} hero={hero} />}
       </article>
     </ViewTransition>
   );
+}
+
+function CaseCover({ copy, slug }: { copy: CaseCopy; slug: string }) {
+  const { href, open } = useOpenCase(slug);
+  return <Link href={href} onClick={open} className="case-cover" aria-label={`Read the ${copy.title} case`} />;
 }
 
 export function Check() {
