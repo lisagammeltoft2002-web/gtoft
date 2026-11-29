@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /* The sunflower field swaying in the wind. The clip (made with Kling from Lisa's photo)
    plays forward and then backward, so its end always meets its start and the loop never
-   shows a seam. It's silent and starts by itself; with reduced motion it stays still. */
+   shows a seam. It's silent, loads and plays once it's near the screen; with reduced motion it stays still. */
 export function WindyField() {
   const ref = useRef<HTMLVideoElement>(null);
 
@@ -12,10 +12,23 @@ export function WindyField() {
     const video = ref.current;
     if (!video) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => (still.matches ? video.pause() : video.play().catch(() => {}));
-    apply();
+    // the clip (1 MB) only loads and plays once it's near the screen; the poster stands in until then
+    let near = false;
+    const apply = () => (near && !still.matches ? video.play().catch(() => {}) : video.pause());
+    const io = new IntersectionObserver(([e]) => {
+      near = e.isIntersecting;
+      if (near && video.preload === "none") {
+        video.preload = "auto";
+        video.load();
+      }
+      apply();
+    }, { rootMargin: "10% 0px" });
+    io.observe(video);
     still.addEventListener("change", apply);
-    return () => still.removeEventListener("change", apply);
+    return () => {
+      io.disconnect();
+      still.removeEventListener("change", apply);
+    };
   }, []);
 
   return (
@@ -26,8 +39,7 @@ export function WindyField() {
       muted
       loop
       playsInline
-      autoPlay
-      preload="auto"
+      preload="none"
       aria-label="Sunflowers and tall grass swaying in the wind against a blue sky"
     >
       <source src="/videos/sunflower-wind.webm" type="video/webm" />

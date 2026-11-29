@@ -1,10 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Fraunces, Geist } from "next/font/google";
-import { site } from "@/content/site";
+import { Figtree, Fraunces } from "next/font/google";
+import { contact, site } from "@/content/site";
+import { SunFooter } from "@/components/home/SunFooter";
 import { SiteNav } from "@/components/nav/SiteNav";
 import { Intro } from "@/components/Intro";
 import { INTRO_DECIDE } from "@/components/introDecide";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { Magnetic } from "@/components/motion/Magnetic";
 import "./globals.css";
 
 /* Fraunces: a soft, slightly wonky old-style serif, warm and organic like the sunflowers.
@@ -16,9 +19,12 @@ const frauncesDisplay = localFont({ src: "../fonts/fraunces-soft-wonk-600.woff2"
 /* the same Fraunces, but as a reading cut: regular weight, drawn for text sizes (optical
    size) and kept soft, for body text, links and small labels */
 const frauncesText = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--font-text" });
-/* the brand's one family: Geist, clean and modern, for everything (headings medium and a
+/* the brand's one family: Figtree, soft and round like the cards, for everything (headings medium and a
    little tight, text regular). It keeps the old --font-ui name every rule uses */
-const sans = Geist({ subsets: ["latin"], variable: "--font-ui" });
+const sans = Figtree({ subsets: ["latin"], variable: "--font-ui" });
+
+/* the browser's own bar matches the page's grey */
+export const viewport: Viewport = { themeColor: "#f5f5f4" };
 
 export const metadata: Metadata = {
   title: site.name,
@@ -34,9 +40,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" as="image" href="/images/home/sunflowers/sf-intro.webp" />
       </head>
       <body>
+        {/* keyboard users can jump straight past the menu */}
+        <a href="#main" className="skip-link">Skip to content</a>
+        <SmoothScroll />
+        <Magnetic />
         <Intro />
         <SiteNav />
         {children}
+        {/* every page ends with the sunflower footer */}
+        <SunFooter title={contact.title} email={site.email} linkedin={site.linkedin} cv={site.cv} name={site.name} year={site.year} />
       </body>
     </html>
   );

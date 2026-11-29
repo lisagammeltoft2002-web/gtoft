@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Link from "next/link";
 import { boardBack } from "../cases/boardMotion";
 import { Glide, TUNE, around, driftPx } from "./rail/glide";
 import { EDGE, createEdgeGl, type EdgeGl } from "./rail/edgeGl";
@@ -20,17 +21,41 @@ const DESIGN_W = 711; // the card width the resting frames were captured at (ui 
 const GAP = 24;
 const COMPACT = 640;
 
-type Item = { id: string; node: React.ReactNode; poster: string };
+type Item = { id: string; node: React.ReactNode; poster: string; href: string; title: string };
 
-export function CaseRail({ items }: { items: Item[] }) {
+/* with fewer than three cards (the end of a case page shows the other two) the row would
+   have a gap, so it carries each card twice; the second time as its resting frame, a plain
+   link (a live film can only be on the page once) */
+function filled(items: Item[]): Item[] {
+  if (items.length >= 3) return items;
+  return [
+    ...items,
+    ...items.map((it) => ({
+      ...it,
+      id: `${it.id}-again`,
+      node: (
+        <Link href={it.href} className="lin-tile case-rail-ghost" aria-label={`Read the ${it.title} case`} tabIndex={-1}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={it.poster} alt="" draggable={false} />
+        </Link>
+      ),
+    })),
+  ];
+}
+
+export function CaseRail({ items: given, back = true }: { items: Item[]; back?: boolean }) {
+  const items = filled(given);
   const n = items.length;
+  const glowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const railRef = useRef<HTMLElement>(null);
   const glRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const posters = items.map((i) => i.poster).join("|");
 
-  // back from a case: the other cards glide in again
-  useLayoutEffect(boardBack, []);
+  // back from a case: the other cards glide in again (only where the row is the board)
+  useLayoutEffect(() => {
+    if (back) boardBack();
+  }, [back]);
 
   useLayoutEffect(() => {
     const rail = railRef.current, host = glRef.current;
@@ -114,7 +139,11 @@ export function CaseRail({ items }: { items: Item[] }) {
     }
     const place = () => {
       cards.forEach((el, i) => {
-        if (el) el.style.transform = `translate3d(${centreOf(i).toFixed(2)}px,0,0)`;
+        const t = `translate3d(${centreOf(i).toFixed(2)}px,0,0)`;
+        if (el) el.style.transform = t;
+        // each card's blue glow follows it, outside its fade mask, so it's always there
+        const g = glowRefs.current[i];
+        if (g) g.style.transform = t;
       });
     };
     const draw = (now: number) => {
@@ -306,7 +335,17 @@ export function CaseRail({ items }: { items: Item[] }) {
   }, [n, posters]);
 
   return (
-    <section ref={railRef} className="case-rail" aria-roledescription="carousel" aria-label="Case studies">
+    <section ref={railRef} className="case-rail" data-lenis-prevent-horizontal="" aria-roledescription="carousel" aria-label="Case studies">
+      {items.map((it, i) => (
+        <div
+          key={`glow-${it.id}`}
+          ref={(el) => {
+            glowRefs.current[i] = el;
+          }}
+          className="case-rail-glow"
+          aria-hidden="true"
+        />
+      ))}
       <div ref={glRef} className="case-rail-gl" aria-hidden="true" />
       {items.map((it, i) => (
         <div

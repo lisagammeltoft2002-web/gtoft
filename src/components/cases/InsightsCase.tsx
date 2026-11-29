@@ -90,7 +90,7 @@ export function InsightsCase({ copy, hero = false }: { copy: CaseCopy; hero?: bo
       money.v = 0;
       render();
     };
-  }, { auto: hero, zoom: hero ? HERO_ZOOM : 1 });
+  }, { auto: hero, zoom: hero ? HERO_ZOOM : 1, slug: "actionable-insights" });
 
   return (
     <CaseFrame slug="actionable-insights" copy={copy} hero={hero} frameRef={ref} handlers={handlers}>

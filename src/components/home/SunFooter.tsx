@@ -72,6 +72,7 @@ const SWAY = 2.4; // degrees of sway (far ones a little more: thinner stems)
 const ROOM = 12; // px every flower keeps from the footer's edges
 const GAP = 22; // px every flower keeps from the words
 const BLEED = 0.4; // share of a flower that may grow in from past the left or right edge
+const SINK = 0.34; // share of a flower that may sink below the end of the page (the page ends where they're cut)
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -89,9 +90,12 @@ function arrange(foot: HTMLElement) {
   // middle, so every flower gathers in the band below, bigger and closer)
   const sides = W >= 900 && cl > W * 0.17;
   const band = H - cb - GAP - ROOM;
-  const S = 1.3 * (sides ? Math.min(W * 0.2, H * 0.34) : Math.min(W * 0.36, band * 0.5)); // the footer's flower size
+  // the footer's flower size: on phones and tablets a calmer band of smaller flowers
+  const S = sides ? 1.3 * Math.min(W * 0.2, H * 0.34) : Math.min(W * 0.3, band * 0.42);
   foot.querySelectorAll<HTMLElement>(".sf").forEach((it, i) => {
     const f = FLOWERS[i];
+    // phones and tablets: every third flower rests, so the band has air between the heads
+    it.style.display = !sides && i % 3 === 2 ? "none" : "";
     const asp = ASPECT[f.src] ?? 1;
     let side: Side = f.side, u = f.u;
     if (!sides && side !== "b") {
@@ -113,9 +117,10 @@ function arrange(foot: HTMLElement) {
     let w = f.k * S;
     const boxFor = (w: number) => {
       const out = w * BLEED;
-      return side === "l" ? { x0: -out, x1: cl - GAP, y0: ROOM, y1: H - ROOM }
-        : side === "r" ? { x0: cr + GAP, x1: W + out, y0: ROOM, y1: H - ROOM }
-        : { x0: -out, x1: W + out, y0: cb + GAP, y1: H - ROOM };
+      const low = H + w * SINK;
+      return side === "l" ? { x0: -out, x1: cl - GAP, y0: ROOM, y1: low }
+        : side === "r" ? { x0: cr + GAP, x1: W + out, y0: ROOM, y1: low }
+        : { x0: -out, x1: W + out, y0: cb + GAP, y1: low };
     };
     // smaller if it can't fit across its side at all
     for (let n = 0; n < 8; n++) {
@@ -141,10 +146,10 @@ function arrange(foot: HTMLElement) {
       cx = lerp(a, z, u);
       cy = lerp(box.y1 - e.b, box.y0 + e.t, f.v);
     }
-    // never further out than BLEED past the left or right edge; whole at the top and the
-    // bottom (scrolling past the end never shows a flower cut off)
+    // never further out than BLEED past the left or right edge, or SINK below the end of the
+    // page (the page stops where the lowest flowers are cut); whole at the top
     cx = Math.min(Math.max(cx, e.l - w * BLEED), W + w * BLEED - e.r);
-    cy = Math.min(Math.max(cy, ROOM + e.t), H - ROOM - e.b);
+    cy = Math.min(Math.max(cy, ROOM + e.t), H + w * SINK - e.b);
     // clear of the words: if it still reaches over them, move it out the nearest way it may
     const over = cx + e.r > cl - GAP && cx - e.l < cr + GAP && cy + e.b > ct - GAP && cy - e.t < cb + GAP;
     if (over) {
@@ -316,7 +321,7 @@ export function SunFooter({ title, email, linkedin, cv, name, year }: { title: s
         <TypeLine as="h2" id="sun-foot-title" className="sun-foot-title" text={title} />
         <form className="sun-form" onSubmit={send} data-status={status}>
           <label htmlFor="sun-email" className="sr-only">Your email</label>
-          <input id="sun-email" name="email" type="email" required autoComplete="email" spellCheck={false} placeholder="Your email" disabled={status === "sending"} />
+          <input id="sun-email" name="email" type="email" required autoComplete="email" spellCheck={false} placeholder="you@company.com" disabled={status === "sending"} />
           {/* a field people can't see: bots fill it in, people don't */}
           <input name="company" type="text" tabIndex={-1} autoComplete="off" className="sun-trap" aria-hidden="true" />
           <button type="submit" className="case-cta sun-send" aria-label="Send" disabled={status === "sending"}>
@@ -336,7 +341,7 @@ export function SunFooter({ title, email, linkedin, cv, name, year }: { title: s
             copy it */}
         <ul className="sun-icons">
           <li>
-            <a className="sun-icon" href={cv} target="_blank" rel="noreferrer" aria-label="CV (opens in a new tab)">
+            <a data-magnetic="" className="sun-icon" href={cv} target="_blank" rel="noreferrer" aria-label="CV (opens in a new tab)">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
                 <path d="M14 3v5h5M9 13h6M9 17h4" />
@@ -344,7 +349,7 @@ export function SunFooter({ title, email, linkedin, cv, name, year }: { title: s
             </a>
           </li>
           <li className="sun-mail">
-            <a className="sun-icon" href={`mailto:${email}`} aria-label={`Email ${email}`}>
+            <a data-magnetic="" className="sun-icon" href={`mailto:${email}`} aria-label={`Email ${email}`}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="5" width="18" height="14" rx="2.5" />
                 <path d="m4 7 8 6 8-6" />
@@ -361,7 +366,7 @@ export function SunFooter({ title, email, linkedin, cv, name, year }: { title: s
             </div>
           </li>
           <li>
-            <a className="sun-icon" href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn (opens in a new tab)">
+            <a data-magnetic="" className="sun-icon" href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn (opens in a new tab)">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z" />
               </svg>

@@ -213,7 +213,9 @@ export function createEdgeGl(
 
   gl.useProgram(cardProg);
   gl.uniform1i(cu.pic, 0);
-  gl.uniform1f(cu.radius, 18);
+  // the cards' corner, the site's one card radius (--r-card), so the drawing matches them
+  const rCard = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--r-card")) || 22;
+  gl.uniform1f(cu.radius, rCard);
   gl.uniform1f(cu.span, 1);
   gl.uniform1f(cu.anchor, tune.anchor === "right" ? 1 : 0);
   gl.useProgram(rimProg);

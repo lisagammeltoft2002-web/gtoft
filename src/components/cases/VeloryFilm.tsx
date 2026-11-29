@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- small pictures inside a scaled world, sized by the film */
+import { registerFilm, takeFilm } from "./filmClock";
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
@@ -64,7 +65,7 @@ const C_CARD: Cam = { x: 320, y: 485, z: 1.55 };
 const C_MAP: Cam = { x: 320, y: 528, z: 1.0 };
 const C_DRIFT: Cam = { x: 318, y: 532, z: 0.94 };
 
-export function VeloryFilm() {
+export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: string; hero?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [s, setS] = useState(0);
 
@@ -239,12 +240,19 @@ export function VeloryFilm() {
         tl.time(11.6 + SHIFT);
         return;
       }
+      // the case page continues the film from where its home card was; the card tells where it is
+      const from = hero ? takeFilm(slug) : null;
+      if (from !== null) tl.time(from % tl.duration());
+      if (!hero) registerFilm(slug, () => tl.time());
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()));
       io.observe(root);
-      return () => io.disconnect();
+      return () => {
+        io.disconnect();
+        if (!hero) registerFilm(slug, null);
+      };
     }, root);
     return () => ctx.revert();
-  }, []);
+  }, [hero, slug]);
 
   const mid = 320;
   return (

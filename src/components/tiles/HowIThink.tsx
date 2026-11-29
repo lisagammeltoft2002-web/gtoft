@@ -3,7 +3,7 @@
 import { BottomText } from "../BottomText";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bloom } from "../Bloom";
+import { Bloom } from "../LazyBloom";
 import { growingShapes } from "../journeyShapes";
 
 /* How I think: the four questions I always ask, told the hobbies' way. One dot sculpture

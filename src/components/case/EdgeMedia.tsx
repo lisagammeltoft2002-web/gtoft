@@ -71,6 +71,7 @@ export function EdgeMedia({ side, children }: { side: "left" | "right"; children
       const flat = side === "right" ? W / 2 + a - left : left + bw - (W / 2 - a);
       span = Math.min(1, Math.max(0.2, flat / bw));
       b.style.setProperty("--span", span.toFixed(4));
+      el.style.setProperty("--span", span.toFixed(4)); // the glow behind the picture (CSS) uses it too
       bh = b.offsetHeight;
       h.style.height = `${bh * TALL}px`;
       gl.resize({ width: W, height: bh * TALL, cardW: bw, cardH: bh });

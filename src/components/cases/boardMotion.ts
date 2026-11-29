@@ -1,5 +1,7 @@
 "use client";
 
+import { stopGlide } from "@/components/motion/SmoothScroll";
+
 /* The way into a case study and back out again, as one story:
 
    in   the case lifts a little, every other rectangle on the board is pushed away from it
@@ -110,6 +112,7 @@ export function boardBack() {
 
 /** rewind the page to its top (quickly, eased), so the case can shrink back from where it was */
 export function toTop(): Promise<void> {
+  stopGlide(); // a smooth-scroll glide still running would fight the rewind
   const y0 = window.scrollY;
   if (y0 < 4 || reduced()) {
     window.scrollTo({ top: 0, behavior: "instant" });

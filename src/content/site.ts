@@ -27,7 +27,7 @@ export const site = {
 export const intro =
   "I design digital products people understand, and I build them.";
 export const introMore = [
-  "I’m a product designer in Stockholm, working across UX, UI and front-end. Trained at Hyper Island, with a background in psychology and behaviour.",
+  "I’m a product designer in Stockholm. I design digital products people understand, then build them myself, from the first journey to the last line of front-end.",
   "Currently at Velory, where I designed the journeys through the new portal, rebuilt velory.com and created the in-house studio the whole company now makes its marketing in.",
 ];
 
@@ -35,15 +35,24 @@ export type CaseCopy = { title: string; role: string; metrics: { figure: string;
 
 /* The board's own words (the rectangles on the home page). */
 export const board = {
-  title: "Product Engineer",
+  title: "Product designer who builds",
   hello: "Hi, I’m Lisa.",
   now: {
-    role: "Product engineer at Velory.",
+    role: "Product designer at Velory.",
     open: "Open to roles at UX and creative studios.",
   },
+  /* "A bit about me": six cards read like a short story, left to right and top to bottom:
+     who I am, what I do, how I think, what I work with, what I make by hand, and a sign-off
+     from the sunflower field */
   about: {
     hello: "A bit about me",
-    facts: ["Lived in Australia", "Cheer worlds", "75 Hard"],
+    line: "Happiest when I’m learning something new, at work and with my hands.",
+    card: "What I do",
+    facts: ["Hyper Island", "Psychology and behaviour", "Now at Velory"],
+    factsTitle: "Background",
+    tools: "What I design and build with",
+    making: "When I’m not designing, I design.",
+    place: { title: "Byron Bay, Australia", text: "I’ve lived in Australia, cheered at the world championships and done 75 Hard." },
   },
   /* each case study's rectangle: its name, what I did, and the two numbers worth knowing */
   cases: {
@@ -146,7 +155,7 @@ export const about = {
   facts: [
     { label: "Based in", value: "Stockholm" },
     { label: "Studied", value: "Hyper Island, two years · Psychology and behaviour" },
-    { label: "Now", value: "Product engineer at Velory" },
+    { label: "Now", value: "Product designer at Velory" },
     { label: "Toolbox", value: "Figma, Webflow, Next.js, React, Claude Code, GitHub, Illustrator" },
   ],
   /* the sideways walk through what I make, one line per drawing */
@@ -163,6 +172,23 @@ export const about = {
   ],
 };
 
+/* the words every case page shares (headings, links), so none are written into the page code */
+export const caseLabels = {
+  numberWords: ["One", "Two", "Three", "Four", "Five", "Six"],
+  decisions: "decisions",
+  journey: "How it came together",
+  results: "What it changed",
+  learned: "What I learned",
+  counted: "How I counted",
+  hours: "h",
+  next: "Next case",
+  more: "More work",
+  live: "See it live",
+  talkKicker: "Want to hear more about this one?",
+  talk: "Let’s talk",
+  newTab: "(opens in a new tab)",
+};
+
 export const contact = {
   title: "Let’s make something good.",
   note: `${site.status} · Stockholm & remote`,
@@ -172,6 +198,8 @@ export const contact = {
    CASE STUDIES
 ------------------------------------------------------------------- */
 
+/* In a case's lead, insight and reflection, ==words like this== are the key phrase: drawn
+   over with the sunflower highlighter (or set in sunflower yellow on black). */
 export type CaseStudy = {
   slug: string;
   title: string;
@@ -263,7 +291,7 @@ export const caseStudies: CaseStudy[] = [
       alt: "Layer Up poster: a fleece jacket on a blue panel over snowy mountains",
     },
     outcome:
-      "Velory started selling to IT admins. Its website was still talking to employees. So I pushed to rebuild it around the person who now buys it, from research to live site in four months.",
+      "Velory started selling to IT admins. Its website was still talking to employees. So I pushed to rebuild it ==around the person who now buys it==, from research to live site in four months.",
     meta: [
       { label: "Role", value: "My initiative: research, story, design, motion and build" },
       { label: "Team", value: "Me. Copy by Marielle (marketing), input from sales and IT admins" },
@@ -275,14 +303,14 @@ export const caseStudies: CaseStudy[] = [
     ],
     problemTitle: "We were losing deals to better-looking websites.",
     problem: [
-      "Velory began as an employee perk: people picked a new laptop inside their budget. Then the product grew up. The new portal was built for IT admins, with every laptop, licence, phone plan and AI seat in one place, and ways to save money on all of it.",
-      "The website still spoke to employees, and it looked its age. Sales kept hearing it from leads who walked away: next to a competitor’s modern site, ours made them doubt the product. And people in demos were surprised by features the site never showed.",
-      "Nobody asked for a new site. I pushed for one, with one rule: no rebrand.",
+      "Velory began as an employee perk: people picked a new laptop inside their budget. Then the product grew up. ==The new portal was built for IT admins==, with every laptop, licence, phone plan and AI seat in one place, and ways to save money on all of it.",
+      "The website still spoke to employees, and it looked its age. Sales kept hearing it from leads who walked away: ==next to a competitor’s modern site, ours made them doubt the product.== And people in demos were surprised by features the site never showed.",
+      "==Nobody asked for a new site. I pushed for one==, with one rule: no rebrand.",
     ],
     role: [],
     insight: {
       quote:
-        "Good sales calls don’t start with features. They start with pain.",
+        "Good sales calls don’t start with features. They start with ==pain.==",
       note: "What I took from a sales webinar, and heard again from every seller I interviewed",
     },
     /* the journey's four steps said the same as the decisions; the sales-call map below
@@ -322,7 +350,7 @@ export const caseStudies: CaseStudy[] = [
     decisions: [
       {
         title: "Open with the admin’s week",
-        body: "Picture an IT admin on a Friday, still chasing a laptop from someone who left in March. The page meets them there: five situations in their own words, each leading to the part of Velory that fixes it. After that, booking a demo takes one field.",
+        body: "Picture an IT admin on a Friday, still chasing a laptop from someone who left in March. The page meets them there: ==five situations in their own words==, each leading to the part of Velory that fixes it. After that, booking a demo takes one field.",
         image: {
           kind: "video",
           src: `${V}/pains-poster.webp`,
@@ -333,7 +361,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "Look like the product they’ll log into",
-        body: "Leads judge the portal by its website, so the site had to feel like the portal. Same logo, colours and type, rebuilt as a design system with more air and one accent for actions. And because many IT admins work in dark mode, the whole site follows them there.",
+        body: "Leads judge the portal by its website, so ==the site had to feel like the portal.== Same logo, colours and type, rebuilt as a design system with more air and one accent for actions. And because many IT admins work in dark mode, the whole site follows them there.",
         image: {
           kind: "pair",
           src: `${V}/site-light.webp`,
@@ -344,7 +372,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "Show the real portal",
-        body: "Prospects used to discover Velory’s features in the demo. Now the page shows them first: real close-ups from the portal, made in Velory Studio, and motion that explains. The lifecycle draws itself as you scroll, until eight stages close into one ring.",
+        body: "Prospects used to discover Velory’s features in the demo. ==Now the page shows them first==: real close-ups from the portal, made in Velory Studio, and motion that explains. The lifecycle draws itself as you scroll, until eight stages close into one ring.",
         image: {
           kind: "video",
           src: `${V}/lifecycle-poster.webp`,
@@ -356,7 +384,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     underHood: {
       title: "Designed and coded as one system",
-      lead: "I built the site in Webflow with my own React components, written with Claude Code and kept in GitHub. Marketing still changes words and images in Webflow, without touching code.",
+      lead: "I built the site in Webflow with ==my own React components==, written with Claude Code and kept in GitHub. Marketing still changes words and images in Webflow, ==without touching code.==",
       facts: [
         { value: "26", label: "components I coded, placed in Webflow like any other block" },
         { value: "176", label: "reviewed changes, each one recorded and easy to undo" },
@@ -391,14 +419,14 @@ export const caseStudies: CaseStudy[] = [
       ],
     },
     reflection: [
-      "A website is part of the product. If it looks old, people assume the product is too, long before they ever log in.",
+      "==A website is part of the product.== If it looks old, people assume the product is too, long before they ever log in.",
       "Sales already knew the story. My job was to listen, then put it on the page.",
       "Building with AI closed the gap between an idea and a live site. I still did the research, wrote the story and made the design calls. AI meant I could also build it and ship it on my own.",
     ],
     live: { url: "https://velory.com", label: "velory.com" },
     breakpoints: {
       title: "One page, every screen",
-      lead: "The same hero at 1440, 820 and 390 pixels wide. I designed and built each breakpoint, so the page reads as well on a phone as on a desk.",
+      lead: "The same hero at 1440, 820 and 390 pixels wide. ==I designed and built each breakpoint==, so the page reads as well on a phone as on a desk.",
       screens: [
         { src: `${V}/screens/bp-desktop.webp`, alt: "The velory.com hero on a desktop screen, 1440 wide", device: "desktop", width: 1440 },
         { src: `${V}/screens/bp-tablet.webp`, alt: "The same hero on a tablet, 820 wide", device: "tablet", width: 820 },
@@ -496,7 +524,7 @@ export const caseStudies: CaseStudy[] = [
       alt: "Uncover the Unknown: snowy peaks under a thin grid with coordinates",
     },
     outcome:
-      "It started as a faster way to make banners. Now anyone at Velory creates on-brand decks, films and website images in minutes.",
+      "It started as a faster way to make banners. Now ==anyone at Velory== creates on-brand decks, films and website images in minutes.",
     meta: [
       {
         label: "Role",
@@ -507,12 +535,12 @@ export const caseStudies: CaseStudy[] = [
       { label: "Tools", value: "Claude, Google Slides, Webflow, Linear" },
     ],
     problem: [
-      "Every banner, deck and product film went through the same narrow channel: a brief, a wait for a designer or an agency, then rounds of feedback. A ten-minute banner took a day. A product film took weeks and a budget.",
-      "The quiet cost was worse: people made things themselves, and the brand slowly drifted. Everything about how Velory should look lived in a few people’s heads.",
+      "Every banner, deck and product film went through the same narrow channel: a brief, a wait for a designer or an agency, then rounds of feedback. ==A ten-minute banner took a day.== A product film took weeks and a budget.",
+      "The quiet cost was worse: people made things themselves, and ==the brand slowly drifted.== Everything about how Velory should look lived in a few people’s heads.",
     ],
     role: [],
     insight: {
-      quote: "The value isn’t the AI. It’s the Velory knowledge built into it.",
+      quote: "The value isn’t the AI. It’s ==the Velory knowledge== built into it.",
       note: "Templates, brand rules, portal views and security rules, all inside the tool",
     },
     journey: [
@@ -524,19 +552,22 @@ export const caseStudies: CaseStudy[] = [
     decisions: [
       {
         title: "Start small, follow demand",
-        body: "One banner tool first. Every new format, from decks to website films, exists because a colleague asked for it.",
+        body: "One banner tool first. Every new format, from decks to website films, exists ==because a colleague asked for it.==",
+        image: { kind: "shot", src: "/images/work/velory-studio/app-library.webp", alt: "Studio's library: everything made in Studio, newest first, sorted by format", caption: "The library: everything anyone has made, newest first." },
       },
       {
         title: "The rules are built in",
-        body: "Colours from the portal, logo placement, film rules and licensed demo faces. A sales rep on a Friday afternoon gets the same brand quality as the marketing team.",
+        body: "Colours from the portal, logo placement, film rules and licensed demo faces. A sales rep on a Friday afternoon gets ==the same brand quality as the marketing team.==",
+        image: { kind: "shot", src: "/images/work/velory-studio/app-people.webp", alt: "Studio's brand page: a grid of licensed demo people, each with a name", caption: "Licensed demo faces, real hardware and every logo, in one place." },
       },
       {
         title: "Safe by design",
-        body: "Every input and output is classified as public, internal or confidential. Confidential material simply can’t be published.",
+        body: "Every input and output is classified as public, internal or confidential. ==Confidential material simply can’t be published.==",
       },
       {
         title: "Calm interface",
-        body: "Chat on the left, the piece on the right, and you start from what you want to make, not from a blank page.",
+        body: "Chat on the left, the piece on the right, and you ==start from what you want to make==, not from a blank page.",
+        image: { kind: "shot", src: "/images/work/velory-studio/app-create.webp", alt: "Studio's start screen: What do you want to create? A brief field with format and look pickers and a Make it button", caption: "Say what you need. Studio picks the format and the look, or you do." },
       },
     ],
     solution: [],
@@ -548,7 +579,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     wall: {
       title: "Made in Studio",
-      lead: "Banners, posts, a one-pager, a deck and website images. Everything comes out in light and dark, all made in Velory Studio.",
+      lead: "Banners, posts, a one-pager, a deck and website images. Everything comes out ==in light and dark==, all made in Velory Studio.",
       rows: [
         [
           { src: "/images/work/velory-studio/landscape.webp", alt: "Banner: everything ready for the first day", kind: "studio" },
@@ -574,7 +605,7 @@ export const caseStudies: CaseStudy[] = [
       ],
     },
     reflection: [
-      "Solve one narrow problem really well, then grow only where people pull. And a company tool can’t depend on one person’s laptop, so the last phase moved everything into the browser.",
+      "==Solve one narrow problem really well==, then grow only where people pull. And a company tool can’t depend on one person’s laptop, so the last phase moved everything into the browser.",
     ],
   },
   {
@@ -590,7 +621,7 @@ export const caseStudies: CaseStudy[] = [
       alt: "A mirrored glass block standing in a golden field below the hills",
     },
     outcome:
-      "In the Velory portal, admins no longer have to work out where money leaks. The portal spots it, like licences nobody uses, and suggests the next step. One click asks the people holding them in Slack or Teams, and every “not using it” becomes a cancelled licence and money saved.",
+      "In the Velory portal, admins no longer have to work out where money leaks. The portal spots it, like licences nobody uses, and suggests the next step. One click asks the people holding them in Slack or Teams, and every “not using it” becomes ==a cancelled licence and money saved==.",
     meta: [
       { label: "Role", value: "The admin's journey: from insight to task to saving" },
       /* DRAFT (written by Claude from what Lisa described): Team, Timeline, problem,
@@ -600,12 +631,12 @@ export const caseStudies: CaseStudy[] = [
       { label: "Tools", value: "Figma" },
     ],
     problem: [
-      "Companies pay for software nobody opens any more. The data to find it was already in the portal, but admins had to go looking for it: export lists, compare logins, chase people one by one. Most never had the time, so the money kept leaking.",
-      "The brief: let the portal do the looking, and make acting on what it finds as easy as one click.",
+      "Companies pay for software nobody opens any more. The data to find it was already in the portal, but admins had to go looking for it: export lists, compare logins, chase people one by one. Most never had the time, so ==the money kept leaking.==",
+      "The brief: let the portal do the looking, and make acting on what it finds ==as easy as one click.==",
     ],
     role: [],
     insight: {
-      quote: "Admins don’t want more data. They want to know what to do next.",
+      quote: "Admins don’t want more data. They want to know ==what to do next.==",
       note: "What came out of talking to the admins who use the portal",
     },
     journey: [
@@ -617,15 +648,15 @@ export const caseStudies: CaseStudy[] = [
     decisions: [
       {
         title: "The insight comes to you",
-        body: "The portal watches licence use in the background and sends one clear notification with the saving in kronor, so the value is obvious before anyone clicks.",
+        body: "The portal watches licence use in the background and sends one clear notification with the saving in kronor, so ==the value is obvious before anyone clicks.==",
       },
       {
         title: "Ask before you cancel",
-        body: "Usage data is a strong hint, not proof. One button asks the people holding the licence in Slack or Teams, where they already are, and their answers come back into the portal.",
+        body: "==Usage data is a strong hint, not proof.== One button asks the people holding the licence in Slack or Teams, where they already are, and their answers come back into the portal.",
       },
       {
         title: "From insight to task to saving",
-        body: "Every insight becomes a task with a clear end: the “not using it” answers turn into cancelled licences, and the saving is counted for you.",
+        body: "Every insight becomes a task with a clear end: the “not using it” answers turn into cancelled licences, and ==the saving is counted for you.==",
       },
     ],
     solution: [],
@@ -634,7 +665,7 @@ export const caseStudies: CaseStudy[] = [
       { value: "0", label: "lists to export" },
       { value: "9 600 kr", label: "saved in this example" },
     ],
-    reflection: ["Good insights are the ones you can act on straight away. The work was less about finding the data and more about designing the next step."],
+    reflection: ["==Good insights are the ones you can act on straight away.== The work was less about finding the data and more about designing the next step."],
   },
 ];
 

@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { registerFilm, takeFilm } from "./filmClock";
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
@@ -58,7 +59,7 @@ const DARK_AT = `${PAD + 243}px ${PAD + 228}px`;
    to make room for it */
 const EACH = 0.038; // seconds between letters
 
-export function StudioFilm() {
+export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: string; hero?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [s, setS] = useState(0);
 
@@ -186,12 +187,19 @@ export function StudioFilm() {
         return;
       }
       // only while it's on screen
+      // the case page continues the film from where its home card was; the card tells where it is
+      const from = hero ? takeFilm(slug) : null;
+      if (from !== null) tl.time(from % tl.duration());
+      if (!hero) registerFilm(slug, () => tl.time());
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()));
       io.observe(root);
-      return () => io.disconnect();
+      return () => {
+        io.disconnect();
+        if (!hero) registerFilm(slug, null);
+      };
     }, root);
     return () => ctx.revert();
-  }, []);
+  }, [hero, slug]);
 
   return (
     <div ref={stageRef} className="film-stage sx-stage" data-stage="">

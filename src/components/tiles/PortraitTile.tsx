@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bloom } from "../Bloom";
+import { Bloom } from "../LazyBloom";
 import { faceBuild, loadImage } from "../faceSculpture";
 import type { Build } from "../sculptures";
 

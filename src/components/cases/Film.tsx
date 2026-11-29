@@ -1,5 +1,6 @@
 "use client";
 
+import { noteFilm, registerFilm, takeFilm } from "./filmClock";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState, ViewTransition } from "react";
@@ -78,7 +79,7 @@ function rewind(tl: gsap.core.Timeline, fade: HTMLElement, reset: () => void) {
     the window reads as a white panel on the grey, like on the home page cards. */
 export function useFilm(
   build: (k: Kit) => (() => void) | void,
-  { auto = false, stretch = false, zoom = 1 }: { auto?: boolean; stretch?: boolean; zoom?: number } = {},
+  { auto = false, stretch = false, zoom = 1, slug }: { auto?: boolean; stretch?: boolean; zoom?: number; slug?: string } = {},
 ) {
   const ref = useRef<HTMLElement>(null);
   const ctl = useRef<{ play: () => void; stop: () => void } | null>(null);
@@ -214,13 +215,20 @@ export function useFilm(
         return;
       }
 
-      if (auto) {
-        // the hero: you've just watched the film on the board, so the page opens on its last
-        // frame instead of playing it again (its callbacks still run, so anything live at the
-        // end, like a playing video, keeps going). The cursor has done its job: hidden.
+      // the hero: if it was just opened from its card, the film carries on from exactly where
+      // the card was and plays to its end; otherwise you've watched it on the board, so the
+      // page opens on its last frame (its callbacks still run, so anything live at the end,
+      // like a playing video, keeps going)
+      const from = auto && slug ? takeFilm(slug) : null;
+      if (auto && from !== null && from < tl.duration() - 0.05) {
+        tl.time(from, false);
+        tl.play();
+        tl.eventCallback("onComplete", () => gsap.to(cur, { autoAlpha: 0, duration: 0.3 }));
+      } else if (auto) {
         tl.progress(1, false);
         gsap.set(cur, { autoAlpha: 0 });
       }
+      if (!auto && slug) registerFilm(slug, () => tl.time());
 
       let fades: gsap.core.Tween[] = [];
       ctl.current = {
@@ -245,6 +253,7 @@ export function useFilm(
     return () => {
       ro?.disconnect();
       ctl.current = null;
+      if (!auto && slug) registerFilm(slug, null);
       ctx.revert();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -325,22 +334,27 @@ function useOpenCase(slug: string) {
   const open = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
+    noteFilm(slug); // its film carries on from here on the case page
     openCase(slug);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     e.currentTarget.closest(".lin-tile")?.classList.add("is-lifting");
-    window.setTimeout(() => router.push(href, { transitionTypes: ["nav-forward"] }), still ? 0 : 170);
+    // a short press, so the click is felt, then straight in (the page is already loaded: see warm)
+    window.setTimeout(() => router.push(href, { transitionTypes: ["nav-forward"] }), still ? 0 : 90);
   };
-  return { href, open };
+  // load the case page as soon as the pointer rests on its card (or it gets focus), so the
+  // transition can start the moment it's clicked
+  const warm = () => router.prefetch(href);
+  return { href, open, warm };
 }
 
 export function CaseWords({ copy, slug, hero = false }: { copy: CaseCopy; slug: string; hero?: boolean }) {
   const m = copy.metrics[0];
   const Title = hero ? "h1" : "p";
-  const { href, open } = useOpenCase(slug);
+  const { href, open, warm } = useOpenCase(slug);
 
   return (
     <div className="lin-words">
-      <ViewTransition name={`case-name-${slug}`} share="case-slide" default="none">
+      <ViewTransition name={`case-name-${slug}`} share="case-slide" enter={hero ? "case-title-rise" : undefined} default="none">
         <div className="min-w-0">
           <Title className="lin-title">{copy.title}</Title>
           <p className="lin-line">{copy.role}</p>
@@ -353,17 +367,14 @@ export function CaseWords({ copy, slug, hero = false }: { copy: CaseCopy; slug: 
             <span className="lin-line">{m.label}</span>
           </p>
         )}
-        <ViewTransition name={`case-cta-${slug}`} share="case-slide" default="none">
-          {hero ? (
-            <a href="#story" className="case-cta" aria-label="Read the story">
-              <Arrow down />
-            </a>
-          ) : (
-            <Link href={href} onClick={open} className="case-cta" aria-label={`Read the ${copy.title} case`}>
+        {/* the case page's title has no arrow (Lisa 2026-11-29: the page simply scrolls on) */}
+        {!hero && (
+          <ViewTransition name={`case-cta-${slug}`} share="case-slide" default="none">
+            <Link href={href} onClick={open} onPointerEnter={warm} onFocus={warm} className="case-cta" aria-label={`Read the ${copy.title} case`}>
               <Arrow />
             </Link>
-          )}
-        </ViewTransition>
+          </ViewTransition>
+        )}
       </div>
     </div>
   );
@@ -404,26 +415,40 @@ export function CaseFrame({
   bare?: boolean;
 }) {
   const plain = bare && !hero;
+  const film = stage ?? <FilmStage>{children}</FilmStage>;
+  // on the board the whole card grows into the case page; on the case page only its film is
+  // the card's other end (the title under it rises in on its own), so the shapes match and
+  // nothing is stretched on the way
+  if (hero)
+    return (
+      <article ref={frameRef} className="lin-tile film case-hero" aria-label={`${copy.title}: ${copy.role}`} data-case={slug}>
+        <ViewTransition name={`case-${slug}`} share="case-morph" default="none">
+          {film}
+        </ViewTransition>
+        <CaseWords copy={copy} slug={slug} hero />
+      </article>
+    );
   return (
     <ViewTransition name={`case-${slug}`} share="case-morph" default="none">
       <article
         ref={frameRef}
-        className={`lin-tile film ${hero ? "case-hero" : ""}`}
+        className="lin-tile film"
         aria-label={`${copy.title}: ${copy.role}`}
         data-case={slug}
         data-bare={plain ? "" : undefined}
-        {...(hero ? {} : { "data-push": "", ...handlers })}
+        data-push=""
+        {...handlers}
       >
-        {stage ?? <FilmStage>{children}</FilmStage>}
-        {plain ? <CaseCover copy={copy} slug={slug} /> : <CaseWords copy={copy} slug={slug} hero={hero} />}
+        {film}
+        {plain ? <CaseCover copy={copy} slug={slug} /> : <CaseWords copy={copy} slug={slug} />}
       </article>
     </ViewTransition>
   );
 }
 
 function CaseCover({ copy, slug }: { copy: CaseCopy; slug: string }) {
-  const { href, open } = useOpenCase(slug);
-  return <Link href={href} onClick={open} className="case-cover" aria-label={`Read the ${copy.title} case`} />;
+  const { href, open, warm } = useOpenCase(slug);
+  return <Link href={href} onClick={open} onPointerEnter={warm} onFocus={warm} className="case-cover" aria-label={`Read the ${copy.title} case`} />;
 }
 
 export function Check() {

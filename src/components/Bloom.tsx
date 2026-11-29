@@ -15,10 +15,13 @@ import { routes, type Box, type Ctx, type Route } from "./transitions";
    last dots are still arriving, so there is always something being made.
    Hovering scatters the dots, and a spring pulls them back. */
 
-const COLOR = [0x5b / 255, 0x8b / 255, 0xd0 / 255]; // the sky blue of the headline
+// a strong, shiny blue (Lisa 2026-11-29): deep cobalt for the dots at the back, a bright
+// electric blue for the ones nearest you, and a small light glint on each dot's upper left
+const COLOR = [0x0a / 255, 0x4f / 255, 0xd8 / 255];
+const SHINE = [0x4f / 255, 0x9d / 255, 0xff / 255];
 const DOT_PX = 1.1; // dot size in CSS pixels (front dots a little bigger, back ones smaller)
-const ALPHA = 0.62;
-const BACK_ALPHA = 0.22; // how faint the furthest dots get, as a share of the nearest
+const ALPHA = 0.9; // fuller dots, so the strong blue reads as blue, not as a pale haze
+const BACK_ALPHA = 0.38; // how faint the furthest dots get, as a share of the nearest
 const PERSP = 60; // camera distance in sculpture units: lower is a stronger 3D look
 const TURN = 0.42; // radians per second they turn on their own
 const LEAN_YAW = 0.7, LEAN_PITCH = 0.35; // how far they lean toward the cursor
@@ -67,13 +70,17 @@ const vertex = /* glsl */ `
 `;
 
 const fragment = /* glsl */ `
-  uniform vec3 uColor;
+  uniform vec3 uColor, uShine;
   uniform float uAlpha, uBack;
   varying float vNear, vShow;
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     if (vShow < 0.01 || dot(c, c) > 0.25) discard;
-    gl_FragColor = vec4(uColor, uAlpha * vShow * mix(uBack, 1.0, vNear));
+    // nearer dots are brighter; each dot has a soft glint towards its upper left
+    vec3 col = mix(uColor, uShine, vNear * vNear);
+    float glint = 1.0 - smoothstep(0.0, 0.32, length(c - vec2(-0.13, -0.13)));
+    col = mix(col, vec3(0.78, 0.89, 1.0), glint * 0.3);
+    gl_FragColor = vec4(col, uAlpha * vShow * mix(uBack, 1.0, vNear));
   }
 `;
 
@@ -313,6 +320,7 @@ export function Bloom({
       uShimmer: { value: still ? 0 : SHIMMER },
       uRadius: { value: 10.5 }, // roughly how deep the sculptures are, for the near/far fade
       uColor: { value: new THREE.Vector3(...COLOR) },
+      uShine: { value: new THREE.Vector3(...SHINE) },
       uAlpha: { value: ALPHA },
       uBack: { value: BACK_ALPHA },
     };

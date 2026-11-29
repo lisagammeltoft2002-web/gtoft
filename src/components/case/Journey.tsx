@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bloom } from "@/components/Bloom";
+import { Bloom } from "@/components/LazyBloom";
 import { journeyShape } from "@/components/journeyShapes";
 
-/* The journey as a row of green tiles, like the hobbies tile: each step a small 3D dot
+/* The journey as a row of white tiles: each step a small 3D dot
    sculpture that rocks gently and scatters when you point at it, its number, name and line. */
 export function Journey({ steps }: { steps: { label: string; note: string; shape: string }[] }) {
   return (
     <ol className="case-journey">
       {steps.map((s, i) => (
-        <li key={s.label} className="tone-leaf linen case-step">
+        <li key={s.label} className="case-tile case-step">
           <div className="case-step-art">
             <Later>
               <Bloom make={journeyShape(s.shape)} dots={4200} marginY={6} label={`${s.label}, drawn in dots`} />

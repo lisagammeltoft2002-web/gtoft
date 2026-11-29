@@ -6,7 +6,7 @@ import { DotDrift } from "./DotDrift";
    small movement. */
 
 /* About: who I am, in a few lines, two rectangles wide on the green */
-export function AboutTile({ hello, lines, facts }: { hello: string; lines: string[]; facts: string[] }) {
+export function AboutTile({ hello, lines, facts, factsTitle }: { hello: string; lines: string[]; facts: string[]; factsTitle: string }) {
   return (
     <section className="tile tone-leaf">
       <DotDrift />
@@ -21,7 +21,7 @@ export function AboutTile({ hello, lines, facts }: { hello: string; lines: strin
           ))}
         </div>
         <p className="sr-only">{facts.join(" · ")}</p>
-        <BottomText title="About" text={facts.join(" · ")} />
+        <BottomText title={factsTitle} text={facts.join(" · ")} />
       </div>
     </section>
   );
