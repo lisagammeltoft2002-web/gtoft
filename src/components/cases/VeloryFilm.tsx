@@ -17,8 +17,8 @@ import * as THREE from "three";
    2.0 s   the drop: it dents the water, bounces, and rings run out; the first carries the new
            landing; the water settles
    3.5 s   the new page is live (its film plays)
-   5.3 s   the camera pulls back: the new site on other screens pops in all round it
-   8.3 s   back: the screens go, the camera comes in, the water runs backwards to the old page
+   4.4 s   the camera pulls back: the new site on other screens pops in all round it
+   7.4 s   back: the screens go, the camera comes in, the water runs backwards to the old page
 
    One GSAP timeline, repeating; every tween a fromTo, so the loop is the same every time. Only
    while on screen. With reduced motion it rests on the new page among the screens. */
@@ -143,9 +143,9 @@ const IN = { x: 490, y: 600 }; // off the view's bottom-right
 /* times */
 const CLICK_AT = 2.0;
 const LIVE = CLICK_AT + DROP; // the water is still: the new page is live
-const OUT = 5.3; // the camera pulls back
-const HOME = 8.3; // the screens go, the camera comes back in
-const BACK = 9.9; // the water runs backwards
+const OUT = 4.4; // the camera pulls back (soon after the new page is live)
+const HOME = 7.4; // the screens go, the camera comes back in
+const BACK = 9.0; // the water runs backwards
 const BACK_DONE = BACK + DROP;
 const LIVE_FOR = BACK - LIVE;
 const END_AT = BACK_DONE + 0.5;
@@ -313,8 +313,8 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
       screens.forEach((el, i) => go(el, { x: 0 }, { x: SCREEN_DEPTH[i] * 5 }, OUT + 1.6, HOME - OUT - 1.6, "sine.inOut"));
       screens.forEach((el, i) => go(el, { x: SCREEN_DEPTH[i] * 5 }, { x: 0 }, HOME, 0.35, "power2.in"));
       // the new page, live, lifts a hair, then settles for the pull-back
-      go(sheets, { y: 0 }, { y: -0.8 }, LIVE + 0.2, 0.75, "sine.inOut");
-      go(sheets, { y: -0.8 }, { y: 0 }, OUT - 0.4, 0.9, "sine.inOut");
+      go(sheets, { y: 0 }, { y: -0.8 }, LIVE + 0.05, 0.4, "sine.inOut");
+      go(sheets, { y: -0.8 }, { y: 0 }, OUT - 0.4, 0.6, "sine.inOut");
       tl.fromTo(view, { ...C_MAP }, { ...C_DRIFT, duration: HOME - OUT - 1.6, ease: "sine.inOut", onUpdate: look }, OUT + 1.6);
 
       /* 5. back: the screens go, the camera comes in, and the water runs backwards: the ripples
