@@ -61,6 +61,7 @@ export function CasePage({ slug }: { slug: string }) {
           {c.breakpoints && <Breakpoints bp={c.breakpoints} />}
           {c.underHood && <UnderHood hood={c.underHood} />}
           <Results c={c} />
+          {c.voices && <Voices voices={c.voices} />}
           <Learned lines={c.reflection} />
           {c.wall && (
             <Chapter id="gallery" title={c.wall.title} lead={c.wall.lead} className="case-wall">
@@ -278,6 +279,22 @@ function Results({ c }: { c: CaseStudy }) {
           </details>
         </Reveal>
       )}
+    </Chapter>
+  );
+}
+
+/* what colleagues said, in reported speech (no exact words, so no quote marks), with who said it */
+function Voices({ voices }: { voices: NonNullable<CaseStudy["voices"]> }) {
+  return (
+    <Chapter id="voices" title={voices.title}>
+      <Reveal className="case-tiles case-voices" stagger>
+        {voices.lines.map((v) => (
+          <div key={v.who + v.said} className="case-tile case-voice">
+            <p className="case-voice-said">{marked(v.said)}</p>
+            <span className="case-stat-label">{v.who}</span>
+          </div>
+        ))}
+      </Reveal>
     </Chapter>
   );
 }

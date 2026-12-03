@@ -236,6 +236,8 @@ export type CaseStudy = {
   underHood?: { title: string; lead: string; facts: { value: string; label: string }[] };
   solution: { src: string; alt: string; caption: string }[];
   results: { value: string; label: string }[];
+  /** what colleagues said, reported (no exact words, so no quote marks) */
+  voices?: { title: string; lines: { who: string; said: string }[] };
   /** what the same work would have cost bought in, with the sum shown on request */
   estimate?: { value: string; label: string; note: string; rows: { piece: string; hours: number }[] };
   reflection: string[];
@@ -524,59 +526,81 @@ export const caseStudies: CaseStudy[] = [
       alt: "Uncover the Unknown: snowy peaks under a thin grid with coordinates",
     },
     outcome:
-      "It started as a faster way to make banners. Now ==anyone at Velory== creates on-brand decks, films and website images in minutes.",
+      "I was the bottleneck for every banner at Velory. So I put what I know about our brand into a tool. Now ==40+ people make on-brand work in minutes.==",
     meta: [
-      {
-        label: "Role",
-        value: "Idea, product design and build, on my own initiative",
-      },
+      { label: "Role", value: "Idea, product design and build, on my own initiative" },
       { label: "Team", value: "Just me, with Claude Code" },
-      { label: "Timeline", value: "Weeks, 250+ released versions" },
+      { label: "Timeline", value: "Since September 2026, 460+ released versions" },
       { label: "Tools", value: "Claude, Google Slides, Webflow, Linear" },
     ],
+    problemTitle: "Ten design requests a week, on top of my real job",
     problem: [
-      "Every banner, deck and product film went through the same narrow channel: a brief, a wait for a designer or an agency, then rounds of feedback. ==A ten-minute banner took a day.== A product film took weeks and a budget.",
-      "The quiet cost was worse: people made things themselves, and ==the brand slowly drifted.== Everything about how Velory should look lived in a few people’s heads.",
+      "My job at Velory is the user experience of our portal and website. In a small team, I also made every banner, deck and one-pager: ==about ten pieces and seven hours a week==, time the portal needed.",
+      "When colleagues made their own, it looked AI-made and ==nothing like our product.==",
     ],
     role: [],
     insight: {
-      quote: "The value isn’t the AI. It’s ==the Velory knowledge== built into it.",
-      note: "Templates, brand rules, portal views and security rules, all inside the tool",
+      quote: "People shouldn’t have to think about the brand. Only about ==what they want to say.==",
+      note: "So the brand lives in the tool, not in people’s heads",
     },
-    journey: [
-      { label: "One sentence", note: "You start from what you want to make, not from a blank page.", shape: "bubble" },
-      { label: "Brand built in", note: "Colours, logo rules and templates live inside the tool.", shape: "swatches" },
-      { label: "Many formats", note: "Banners, slides and films, each added because someone asked.", shape: "formats" },
-      { label: "The whole team", note: "Sales, marketing and product make on-brand work themselves.", shape: "people" },
-    ],
+    journey: [], // (the decisions tell how it grew; the four steps only repeated them)
     decisions: [
       {
-        title: "Start small, follow demand",
-        body: "One banner tool first. Every new format, from decks to website films, exists ==because a colleague asked for it.==",
-        image: { kind: "shot", src: "/images/work/velory-studio/app-library.webp", alt: "Studio's library: everything made in Studio, newest first, sorted by format", caption: "The library: everything anyone has made, newest first." },
+        title: "Three ways in",
+        body: "Say what you need and Studio picks the format and the look. Pick them yourself if you know. Or drop in a draft made somewhere else, and ==Studio redraws it in our style.==",
+        image: { kind: "shot", src: "/images/work/velory-studio/shot-create.webp", alt: "Studio's Create screen: What do you want to create? A brief field with What and Look pickers, a paperclip and a Make it button", caption: "One field, two pickers and a paperclip: the three ways in." },
       },
       {
-        title: "The rules are built in",
-        body: "Colours from the portal, logo placement, film rules and licensed demo faces. A sales rep on a Friday afternoon gets ==the same brand quality as the marketing team.==",
-        image: { kind: "shot", src: "/images/work/velory-studio/app-people.webp", alt: "Studio's brand page: a grid of licensed demo people, each with a name", caption: "Licensed demo faces, real hardware and every logo, in one place." },
+        title: "The brand lives in one place",
+        body: "Colours, voice, charts, drawings, motion, logos and licensed demo faces, all on Studio’s brand pages. Every piece is built from them, so ==nobody has to remember the rules.==",
+        image: { kind: "shot", src: "/images/work/velory-studio/shot-tokens.webp", alt: "Studio's Tokens page: Velory's colours as tokens, each card showing its light and dark value", caption: "Every colour as a token, in light and dark." },
       },
       {
-        title: "Safe by design",
-        body: "Every input and output is classified as public, internal or confidential. ==Confidential material simply can’t be published.==",
+        title: "Rules that stop",
+        body: "Studio follows Velory’s information policy. It checks a brief before it reaches the AI and a piece before it leaves. If something breaks a rule, ==it stops and says which rule, why, and what to do instead.== It has stopped 15 times so far; 7 of those were confidential material, caught in the plan before anything was made.",
+        image: { kind: "shot", src: "/images/work/velory-studio/shot-rules.webp", alt: "Studio's Rules page: a table of picture styles, what each one is and where it may go", caption: "The rules are a page anyone can read, not a secret." },
       },
       {
-        title: "Calm interface",
-        body: "Chat on the left, the piece on the right, and you ==start from what you want to make==, not from a blank page.",
-        image: { kind: "shot", src: "/images/work/velory-studio/app-create.webp", alt: "Studio's start screen: What do you want to create? A brief field with format and look pickers and a Make it button", caption: "Say what you need. Studio picks the format and the look, or you do." },
+        title: "It checks its own work",
+        body: "Before you see a piece, Studio checks it against the brand and fixes what it finds. Every piece comes out ==in light and dark==, and you change it by asking in plain words.",
+        image: { kind: "pair", src: "/images/work/velory-studio/shot-piece-light.webp", dark: "/images/work/velory-studio/shot-piece-dark.webp", alt: "A one-pager in Studio: the chat on the left, the finished page on the right, in light and dark", caption: "One one-pager, light and dark, with the chat that made it." },
+      },
+      {
+        title: "It learns from feedback",
+        body: "When someone asks for a change, Studio keeps the lesson for the next piece of that kind. The lessons are ==out in the open==: anyone can read them, and remove one that’s wrong.",
+        image: { kind: "shot", src: "/images/work/velory-studio/shot-learned.webp", alt: "Studio's page What Studio has learned: a list of preferences taken from change requests, each with a Remove link", caption: "51 lessons so far, each one taken from a colleague’s feedback." },
+      },
+      {
+        title: "Count what gets used",
+        body: "Making a lot is easy. I built analytics to see what people actually use. In the last 30 days, 315 pieces were made and 98 were used, ==54 % of them right the first time.== The share that gets used went up 34 points in a month.",
+        image: { kind: "shot", src: "/images/work/velory-studio/shot-analytics.webp", alt: "Studio's Analytics page: 98 done of 315 made, finish rate 34 % up 34 points, 54 % right first time, and a chart of pieces made and done each day", caption: "Done, finish rate and right first time, over the last 30 days." },
       },
     ],
+    underHood: {
+      title: "How I built it",
+      lead: "On my own, with Claude Code, shipping several new versions a day. Two things didn’t work at first. The blank prompt scared people, so Studio now suggests a format and asks a follow-up question when it needs one. And a banner took five minutes; colleagues said it was slow, so I went into the code and ==got it down to one.==",
+      facts: [
+        { value: "460+", label: "released versions" },
+        { value: "13", label: "kinds of piece you can make" },
+        { value: "51", label: "lessons learned from feedback" },
+      ],
+    },
     solution: [],
     results: [
-      { value: "30", label: "finished pieces in 3 weeks" },
-      { value: "5", label: "colleagues using it" },
-      { value: "1 min", label: "for a banner" },
-      { value: "~90 h", label: "saved in 3 weeks" },
+      { value: "30", label: "finished pieces in its first 3 weeks" },
+      { value: "40+", label: "people at Velory use it" },
+      { value: "1 min", label: "for a banner, was 5" },
+      { value: "7 h", label: "a week back for the portal" },
     ],
+    voices: {
+      title: "What colleagues said",
+      lines: [
+        { who: "Sales", said: "A seller told me it would ==change everything.==" },
+        { who: "Sales", said: "Another called it valuable, and needed." },
+        { who: "VP", said: "Our VP said decks made by different people never looked like our product, and ==Studio pulls them together.==" },
+        { who: "Marketing", said: "Someone in marketing called it strong and ==truly on-brand.==" },
+      ],
+    },
     wall: {
       title: "Made in Studio",
       lead: "Banners, posts, a one-pager, a deck and website images. Everything comes out ==in light and dark==, all made in Velory Studio.",
@@ -605,7 +629,8 @@ export const caseStudies: CaseStudy[] = [
       ],
     },
     reflection: [
-      "==Solve one narrow problem really well==, then grow only where people pull. And a company tool can’t depend on one person’s laptop, so the last phase moved everything into the browser.",
+      "Take the brand off people’s plate and they make more, and better, work. ==Grow only where people pull.==",
+      "A company tool can’t live on one laptop, so the last phase moved Studio into the browser. And ==I got my time back== for the portal and velory.com.",
     ],
   },
   {

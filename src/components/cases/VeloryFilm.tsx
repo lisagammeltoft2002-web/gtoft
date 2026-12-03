@@ -243,7 +243,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
       // the case page continues the film from where its home card was; the card tells where it is
       const from = hero ? takeFilm(slug) : null;
       if (from !== null) tl.time(from % tl.duration());
-      if (!hero) registerFilm(slug, () => tl.time());
+      if (!hero) registerFilm(slug, { time: () => tl.time(), playing: () => tl.isActive(), tl });
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()));
       io.observe(root);
       return () => {

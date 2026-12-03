@@ -1,9 +1,9 @@
 /* The bent edges of the case row, drawn with WebGL2.
 
    Two passes, every frame the row moves:
-   1. the cards near the screen edges are drawn as rounded pictures (each card's resting
-      frame, see public/images/home) into an offscreen picture of the row, with mipmaps so
-      it can be blurred cheaply;
+   1. the cards near the screen edges are drawn as rounded pictures (each card's own video,
+      its current frame, so the edge is always live) into an offscreen picture of the row,
+      with mipmaps so it can be blurred cheaply;
    2. that picture is drawn back through a "glass rim": towards each side the row is pulled
       wider (more and more, like an exponential lens), taller (a flare), blurrier and
       smeared sideways, the colours split a little, and a soft coloured halo follows the
@@ -185,16 +185,26 @@ function texture(gl: WebGL2RenderingContext, min: number) {
   return t;
 }
 
-export type Frame = { centres: number[]; zone: number; speed: number; now: number };
+export type Frame = { centres: number[]; zone: number; speed: number; now: number; skip?: number };
 export type Layout = { width: number; height: number; cardW: number; cardH: number };
 
-/* a picture is either an image file (loaded once), or a live source asked for on every frame
-   (a playing video, or whichever image is showing): see case/EdgeMedia */
+/* a live source, asked for on every frame: a playing video (the card's film, recorded), or
+   whichever image is showing (see case/EdgeMedia). Null while it isn't ready yet. */
 export type Live = () => TexImageSource | null;
+/* a card's picture: an image file (its resting frame) and/or a live source. The live one wins
+   as soon as it has a frame; the image covers the moment before. */
+export type Picture = string | Live | { poster: string; live: Live };
+
+const sizeOf = (s: TexImageSource): [number, number] =>
+  s instanceof HTMLVideoElement
+    ? [s.videoWidth, s.videoHeight]
+    : s instanceof HTMLImageElement
+      ? [s.naturalWidth, s.naturalHeight]
+      : [(s as { width: number }).width, (s as { height: number }).height];
 
 export function createEdgeGl(
   host: HTMLElement,
-  pictures: (string | Live)[],
+  pictures: Picture[],
   onLost: () => void,
   tune: { flare?: number; span?: () => number; anchor?: "left" | "right" } = {},
 ) {
@@ -244,33 +254,50 @@ export function createEdgeGl(
   gl.disable(gl.BLEND);
   gl.clearColor(0, 0, 0, 0);
 
-  // each card's resting frame, loaded once
-  const pics = pictures.map((src) => {
-    const p: { tex: WebGLTexture; aspect: number; ready: boolean; live?: Live; shown?: TexImageSource } = { tex: texture(gl, gl.LINEAR), aspect: 1, ready: false };
-    if (typeof src === "function") {
-      p.live = src;
-      return p;
-    }
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      if (gone) return;
-      gl.bindTexture(gl.TEXTURE_2D, p.tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      p.aspect = img.naturalWidth / img.naturalHeight || 1;
-      p.ready = true;
-      dirty = true;
-    };
-    img.src = src;
-    return p;
-  });
-
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let layout: Layout | null = null;
   let last: Frame | null = null;
   let born: number | null = null;
   let dirty = true;
   let gone = false;
+
+  type Pic = { tex: WebGLTexture; aspect: number; ready: boolean; live?: Live; shown?: TexImageSource; shownAt: number };
+  const upload = (p: Pic, s: TexImageSource) => {
+    const [w, h] = sizeOf(s);
+    if (!w || !h) return false;
+    gl.bindTexture(gl.TEXTURE_2D, p.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+    p.aspect = w / h;
+    p.ready = true;
+    p.shown = s;
+    p.shownAt = s instanceof HTMLVideoElement ? s.currentTime : 0;
+    return true;
+  };
+  const pics = pictures.map((src) => {
+    const p: Pic = { tex: texture(gl, gl.LINEAR), aspect: 1, ready: false, shownAt: -1 };
+    if (typeof src === "function") p.live = src;
+    else if (typeof src === "object") p.live = src.live;
+    const poster = typeof src === "string" ? src : typeof src === "object" ? src.poster : null;
+    if (poster) {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        if (gone || p.shown) return; // a live frame got there first
+        upload(p, img);
+        dirty = true;
+      };
+      img.src = poster;
+    }
+    return p;
+  });
+  // a card's live picture: uploaded when it's a different one, or a video that has moved on
+  const refresh = (p: Pic) => {
+    const s = p.live?.();
+    if (!s) return false;
+    const moved = s instanceof HTMLVideoElement && s.currentTime !== p.shownAt;
+    if (s === p.shown && !moved) return false;
+    return upload(p, s);
+  };
 
   const lost = (e: Event) => {
     e.preventDefault();
@@ -295,32 +322,26 @@ export function createEdgeGl(
     },
     render(f: Frame) {
       if (gone || !layout || gl.isContextLost()) return;
-      // live sources: upload a new picture when it changed, or every frame while a video plays
-      for (const p of pics) {
-        const s = p.live?.();
-        if (!s) continue;
-        const playing = s instanceof HTMLVideoElement && !s.paused;
-        if (s === p.shown && !playing) continue;
-        const w = s instanceof HTMLVideoElement ? s.videoWidth : s instanceof HTMLImageElement ? s.naturalWidth : (s as { width: number }).width;
-        const h = s instanceof HTMLVideoElement ? s.videoHeight : s instanceof HTMLImageElement ? s.naturalHeight : (s as { height: number }).height;
-        if (!w || !h) continue;
-        gl.bindTexture(gl.TEXTURE_2D, p.tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
-        p.aspect = w / h;
-        p.ready = true;
-        p.shown = s;
-        dirty = true;
-      }
+      const { width: W, height: H, cardW, cardH } = layout;
+
+      // only the cards that reach into the bent edges are drawn (skip: one that's opening, it's
+      // the real card now), and only their pictures are brought up to date
+      const reach = (f.zone - Math.max((2 * EDGE.seamPx) / W, EDGE.smear * (1 + f.speed) * (1 - f.zone)) - 0.05) * (W / 2);
+      const drawn: number[] = [];
+      f.centres.forEach((cx, i) => {
+        if (i === f.skip) return;
+        const onScreen = cx + cardW / 2 > 0 && cx - cardW / 2 < W;
+        const far = Math.max(Math.abs(cx - cardW / 2 - W / 2), Math.abs(cx + cardW / 2 - W / 2));
+        if (onScreen && far >= reach) drawn.push(i);
+      });
+      for (const i of drawn) if (refresh(pics[i])) dirty = true;
+
       born ??= f.now;
       const intro = f.now - born < EDGE.introMs;
-      const same = last && last.zone === f.zone && last.speed === f.speed && last.centres.every((c, i) => c === f.centres[i]);
+      const same = last && last.zone === f.zone && last.speed === f.speed && last.skip === f.skip && last.centres.every((c, i) => c === f.centres[i]);
       if (same && !intro && !dirty) return;
       last = f;
       dirty = false;
-
-      const { width: W, height: H, cardW, cardH } = layout;
-      // only the cards that reach into the bent edges need drawing
-      const reach = (f.zone - Math.max((2 * EDGE.seamPx) / W, EDGE.smear * (1 + f.speed) * (1 - f.zone)) - 0.05) * (W / 2);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -330,17 +351,14 @@ export function createEdgeGl(
       gl.uniform2f(cu.view, W, H);
       gl.uniform1f(cu.span, Math.min(1, Math.max(0.05, tune.span?.() ?? 1)));
       gl.activeTexture(gl.TEXTURE0);
-      f.centres.forEach((cx, i) => {
-        const onScreen = cx + cardW / 2 > 0 && cx - cardW / 2 < W;
-        const far = Math.max(Math.abs(cx - cardW / 2 - W / 2), Math.abs(cx + cardW / 2 - W / 2));
-        if (!onScreen || far < reach) return;
+      for (const i of drawn) {
         const p = pics[i];
         gl.bindTexture(gl.TEXTURE_2D, p.tex);
-        gl.uniform2f(cu.centre, cx, H / 2);
+        gl.uniform2f(cu.centre, f.centres[i], H / 2);
         gl.uniform1f(cu.picAspect, p.aspect);
         gl.uniform1f(cu.ready, p.ready ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      });
+      }
       gl.bindTexture(gl.TEXTURE_2D, rowTex);
       gl.generateMipmap(gl.TEXTURE_2D);
 

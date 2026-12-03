@@ -735,6 +735,13 @@ html:has(.home) body { overflow: visible; overflow-x: clip; }
 .case-rail[data-dragging] { cursor: grabbing; }
 /* the drawn, bent edges: a band 2.8 cards tall around the row, under the real cards */
 .case-rail-gl { position: absolute; left: 0; right: 0; top: 50%; height: var(--gl-h, 0); translate: 0 -50%; pointer-events: none; visibility: hidden; mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent); }
+/* a card = its recorded film (like hanif.rest's covers); the bent edges draw the same video */
+.case-rail-link { display: block; width: 100%; height: 100%; border-radius: var(--r-card); -webkit-user-drag: none; }
+.case-rail-link:focus-visible { outline: 2px solid #34322e; outline-offset: 4px; }
+.case-rail-cover { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: #fff; }
+.case-rail-cover video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.case-rail-card.is-lifting .case-rail-link { transform: scale(0.975); transition: transform 0.09s cubic-bezier(0.3, 0, 0.4, 1); }
+@media (prefers-reduced-motion: reduce) { .case-rail-card.is-lifting .case-rail-link { transform: none; } }
 .case-rail-card {
   position: absolute;
   left: calc(50% - var(--card-w, 0px) / 2);
@@ -1344,7 +1351,7 @@ html[data-intro="done"] main { transition: opacity 0.9s ease, transform 1.2s cub
 .case-more .lin-words { padding-bottom: calc(18px * var(--ui)); }
 /* a card's second appearance in a short row: its resting frame, as a plain link */
 .case-rail-ghost { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 18px; background: #fff; }
-.case-rail-ghost img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.case-rail-ghost img, .case-rail-ghost video { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* every card's glow, its own layer following the card (outside the card's fade mask) */
 .case-rail-glow { position: absolute; left: calc(50% - var(--card-w, 0px) / 2); top: calc(50% - var(--card-h, 0px) / 2); width: var(--card-w, 0px); height: var(--card-h, 0px); border-radius: 18px; box-shadow: var(--glow-big); pointer-events: none; will-change: transform; }
 .home .lin-tile, .case-more .lin-tile { box-shadow: none; }
@@ -1616,3 +1623,7 @@ html:active-view-transition-type(nav-back)::view-transition-image-pair(.case-mor
   mix-blend-mode: soft-light; opacity: var(--lit, 0);
 }
 @media (prefers-reduced-motion: reduce) { .cards-shine { display: none; } }
+
+/* what colleagues said: reported speech on white tiles, who said it underneath */
+.case-voice { gap: 14px; padding: var(--pad); }
+.case-voice-said { margin: 0; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -0.01em; color: var(--soft); text-wrap: pretty; }

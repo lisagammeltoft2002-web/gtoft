@@ -35,6 +35,9 @@ export class Glide {
   speed = 0;
   dragging = false;
   pitch: number;
+  /** resting places are origin + whole cards (hanif.rest rests half a card off, so two cards
+      share the middle) */
+  origin = 0;
   private from = 0;
   private startX = 0;
   private lastX = 0;
@@ -49,7 +52,7 @@ export class Glide {
 
   /** the nearest resting place (a card in the middle) */
   stop(x: number) {
-    return Math.round(x);
+    return this.origin + Math.round(x - this.origin);
   }
 
   dragStart(x: number, t: number) {
@@ -75,6 +78,18 @@ export class Glide {
     const carry =
       Math.abs(v) >= TUNE.flickMin ? Math.max(-TUNE.flickMax, Math.min(TUNE.flickMax, ((-1000 * v) / this.pitch) * TUNE.flickTime)) : 0;
     this.target = this.stop(this.target + carry);
+  }
+  /** a tap, not a drag: let go without easing to a card (a click must not move the row) */
+  release() {
+    this.dragging = false;
+    this.target = this.from;
+  }
+  /** stop right where it is (a case is opening from this row) */
+  hold() {
+    this.dragging = false;
+    this.target = this.position;
+    this.driftRate = 0;
+    this.driftNow = 0;
   }
   wheel(px: number) {
     this.target += px / this.pitch;

@@ -228,7 +228,7 @@ export function useFilm(
         tl.progress(1, false);
         gsap.set(cur, { autoAlpha: 0 });
       }
-      if (!auto && slug) registerFilm(slug, () => tl.time());
+      if (!auto && slug) registerFilm(slug, { time: () => tl.time(), playing: () => tl.isActive(), tl });
 
       let fades: gsap.core.Tween[] = [];
       ctl.current = {

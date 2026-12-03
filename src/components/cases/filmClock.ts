@@ -1,21 +1,48 @@
 /* A case's film keeps running from the home card into the case page: when a card is opened,
    its film's place in the loop is noted, and the same film on the case page picks up from
    exactly there (plus the time the click took). So the picture inside the growing card never
-   jumps or crossfades between two different moments. */
+   jumps or crossfades between two different moments.
 
-const live = new Map<string, () => number>(); // the home card's film: where it is now
+   The home row also reads the clock: each card has a recording of its film (a video), which
+   the bent edges draw, and the row keeps that video at the same moment as the live card, so
+   the card's content carries on unbroken into the edge (see home/CaseRail). */
+
+import type gsap from "gsap";
+
+export type FilmClock = {
+  /** where the film is in its loop, in seconds */
+  time: () => number;
+  /** whether it's running right now */
+  playing: () => boolean;
+  /** the timeline itself (only used to record the films, in development) */
+  tl: gsap.core.Timeline;
+};
+
+const live = new Map<string, FilmClock>(); // the home cards' films
 let saved: { slug: string; time: number; at: number } | null = null;
 
-/** the home card's film says how to read its time (call with null when it goes away) */
-export function registerFilm(slug: string, now: (() => number) | null) {
-  if (now) live.set(slug, now);
+/** the home card's film says how to read its clock (call with null when it goes away) */
+export function registerFilm(slug: string, clock: FilmClock | null) {
+  if (clock) live.set(slug, clock);
   else live.delete(slug);
+  if (process.env.NODE_ENV !== "production" && typeof window !== "undefined")
+    (window as unknown as { __films?: Map<string, FilmClock> }).__films = live;
+}
+
+/** the home card's film, if it's on the page */
+export function filmOf(slug: string) {
+  return live.get(slug) ?? null;
 }
 
 /** opening a case: remember where its film is */
 export function noteFilm(slug: string) {
-  const now = live.get(slug);
-  saved = now ? { slug, time: now(), at: performance.now() } : null;
+  const film = live.get(slug);
+  saved = film ? { slug, time: film.time(), at: performance.now() } : null;
+}
+
+/** opening a case from its recorded film (the home row's cards): remember that moment */
+export function noteTime(slug: string, time: number) {
+  saved = { slug, time, at: performance.now() };
 }
 
 /** the case page's film: where to start, if it was just opened from its card */
