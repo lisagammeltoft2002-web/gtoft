@@ -7,7 +7,7 @@ import { Bloom } from "./LazyBloom";
 import { NAMES } from "./sculptures";
 
 /* The hobbies rectangle: a fine linen weave on the green, the turning 3D dot sculptures,
-   the name of the hobby showing right now as a small label at the top and the line at the bottom. */
+   its line as the title at the top and the hobby showing right now at the bottom. */
 export function Hobbies({ line }: { line: string }) {
   const [index, setIndex] = useState(0);
 
@@ -18,8 +18,9 @@ export function Hobbies({ line }: { line: string }) {
       <p className="sr-only" aria-live="polite">
         {NAMES[index]}. {line}
       </p>
+      <BottomText title={line} />
       <div key={index} className="fade-up absolute inset-0">
-        <BottomText title={NAMES[index]} text={line} />
+        <BottomText text={NAMES[index].charAt(0).toUpperCase() + NAMES[index].slice(1)} />
       </div>
     </section>
   );

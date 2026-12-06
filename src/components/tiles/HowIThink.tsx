@@ -33,8 +33,9 @@ export function HowIThink({ label, steps }: { label: string; steps: { question: 
         <p>{s.question}</p>
         <p>{s.line}</p>
       </div>
+      <BottomText title={label} />
       <div key={i} className="fade-up absolute inset-0">
-        <BottomText title={label} text={`${s.question} ${s.line}`} />
+        <BottomText text={`${s.question} ${s.line}`} />
       </div>
     </section>
   );

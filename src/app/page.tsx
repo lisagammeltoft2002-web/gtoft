@@ -24,7 +24,7 @@ const tools = about.facts.find((f) => f.label === "Toolbox")?.value.split(", ") 
 const A = board.about;
 const aboutMe = [
   { id: "portrait", label: "Lisa, drawn in dots", short: "Me", node: <PortraitTile src={site.portrait.src} alt={site.portrait.alt} /> },
-  { id: "about", label: A.card, short: A.card, node: <AboutTile hello={A.card} lines={[introMore[0]]} facts={A.facts} factsTitle={A.factsTitle} /> },
+  { id: "about", label: A.card, short: A.card, node: <AboutTile hello={A.card} lines={[introMore[0]]} facts={A.facts} /> },
   { id: "how", label: "How I think: the four questions I always ask", short: "How I think", flat: true, node: <HowIThink label={howIThink.label} steps={howIThink.steps} /> },
   {
     id: "toolbox",

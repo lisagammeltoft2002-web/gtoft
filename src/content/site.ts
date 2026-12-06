@@ -49,7 +49,6 @@ export const board = {
     line: "Happiest when I’m learning something new, at work and with my hands.",
     card: "What I do",
     facts: ["Hyper Island", "Psychology and behaviour", "Now at Velory"],
-    factsTitle: "Background",
     tools: "What I design and build with",
     making: "When I’m not designing, I design.",
     place: { title: "Byron Bay, Australia", text: "I’ve lived in Australia, cheered at the world championships and done 75 Hard." },
@@ -384,7 +383,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     underHood: {
       title: "Designed and coded as one system",
-      lead: "I built the site in Webflow with ==my own React components==, written with Claude Code and kept in GitHub. Marketing still changes words and images in Webflow, ==without touching code.==",
+      lead: "I built the site in Webflow with ==my own React components==, written with Claude Code in GitHub repos I set up myself. Marketing still changes words and images in Webflow, ==without touching code.==",
       facts: [
         { value: "26", label: "components I coded, placed in Webflow like any other block" },
         { value: "176", label: "reviewed changes, each one recorded and easy to undo" },
@@ -576,7 +575,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     underHood: {
       title: "How I built it",
-      lead: "On my own, with Claude Code, shipping several new versions a day. Two things didn’t work at first. The blank prompt scared people, so Studio now suggests a format and asks a follow-up question when it needs one. And a banner took five minutes; colleagues said it was slow, so I went into the code and ==got it down to one.==",
+      lead: "On my own, with Claude Code, in GitHub repos I set up myself, shipping several new versions a day. Two things didn’t work at first. The blank prompt scared people, so Studio now suggests a format and asks a follow-up question when it needs one. And a banner took five minutes; colleagues said it was slow, so I went into the code and ==got it down to one.==",
       facts: [
         { value: "460+", label: "released versions" },
         { value: "13", label: "kinds of piece you can make" },

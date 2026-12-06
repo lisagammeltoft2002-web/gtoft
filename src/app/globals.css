@@ -834,9 +834,9 @@ html:has(.home) body { overflow: visible; overflow-x: clip; }
    a hairline instead of a shadow, the real logo in its own colours, the name small underneath.
    Sized in the card's own width (cqw) so it's the same picture small in the ring and lifted. */
 .tool-apps {
-  position: absolute; /* centred on the card itself (a little above the middle, clear of the words at the bottom) */
+  position: absolute; /* centred between the title at the top and the line at the bottom */
   left: 50%;
-  top: 46%;
+  top: 51%;
   width: 70cqw; /* three icons a row */
   translate: -50% -50%;
   margin: 0;
@@ -881,29 +881,33 @@ html:has(.home) body { overflow: visible; overflow-x: clip; }
    (lifting the words, not the grid, so the line at the bottom stays at the bottom) */
 .dot-drift { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tile:has(> .dot-drift) .tile-stage { position: relative; z-index: 1; }
-.tile:has(> .dot-drift) .bottom-text { z-index: 1; }
-/* the words along the bottom of a card (see BottomText): straight, left to right, sized in
-   the card's own width (each card's content box is a size container) so they scale with it */
+.tile:has(> .dot-drift) .card-title, .tile:has(> .dot-drift) .card-line { z-index: 1; }
+/* a card's words (see BottomText), the same on every card: the title centred at the top, the
+   one line centred at the bottom; sized in the card's own width (each card's content box is a
+   size container) so they scale with it */
 .about-ring-content { container-type: size; }
-.bottom-text {
+.card-title, .card-line {
   position: absolute;
-  left: 6cqw;
-  right: 6cqw;
-  bottom: 4cqw;
+  left: 7cqw;
+  right: 7cqw;
+  z-index: 1;
   margin: 0;
   font-family: var(--font-ui), system-ui, sans-serif;
-  font-size: 3.6cqw;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  text-align: left;
-  color: var(--muted);
+  text-align: center;
+  text-wrap: balance;
   pointer-events: none;
 }
-.bottom-title { color: var(--text); font-weight: 500; }
+.card-title { top: 5.5cqw; font-size: 4cqw; font-weight: 500; color: var(--text); }
+.card-line { bottom: 5cqw; font-size: 3.5cqw; color: var(--muted); }
+/* the intro in the middle of "What I do", between its title and its line */
+.about-tile-words { display: grid; place-items: center; padding: 0 9cqw; text-align: center; text-wrap: pretty; }
+.about-tile-words .t-body { font-size: 4.2cqw; line-height: 1.45; }
 /* on a photo (the sunflowers): white words, on a soft shade that rises from the bottom edge
    just enough for them to read over the leaves */
 .photo-tile { position: absolute; inset: 0; }
-.photo-tile::after {
+.photo-tile::after, .photo-tile::before {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -911,13 +915,14 @@ html:has(.home) body { overflow: visible; overflow-x: clip; }
   background: linear-gradient(to top, rgb(12 20 8 / 0.6), rgb(12 20 8 / 0.25) 55%, rgb(12 20 8 / 0));
   pointer-events: none;
 }
-.photo-tile .bottom-text { z-index: 1; color: rgb(255 255 255 / 0.9); font-variant-numeric: tabular-nums; }
-.photo-tile .bottom-title { color: #fff; }
+/* (and a lighter one from the top, for the title) */
+.photo-tile::before { inset: 0 0 auto; z-index: 1; height: 26%; background: linear-gradient(to bottom, rgb(12 20 8 / 0.45), rgb(12 20 8 / 0)); }
+.photo-tile .card-title, .photo-tile .card-line { z-index: 2; color: rgb(255 255 255 / 0.92); font-variant-numeric: tabular-nums; }
+.photo-tile .card-title { color: #fff; }
 /* a line that's a link (the sunflowers' place, to Google Maps): only on the lifted card; in
    the ring a click lifts the card instead */
-.bottom-link { display: block; pointer-events: auto; text-decoration: none; cursor: pointer; }
-.bottom-link .bottom-line { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; transition: text-decoration-color 0.2s; }
-.bottom-link:hover .bottom-line, .bottom-link:focus-visible .bottom-line { text-decoration-color: currentColor; }
+.bottom-link { display: block; pointer-events: auto; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; transition: text-decoration-color 0.2s; }
+.bottom-link:hover, .bottom-link:focus-visible { text-decoration-color: currentColor; }
 .bottom-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
 
 
@@ -1051,7 +1056,7 @@ html:has(.home) body { overflow: visible; overflow-x: clip; }
 
 
 /* the one family (the rules below set each size and weight) */
-.home-name, .home-title, .home .lin-title, .case-hero .lin-title, .case-h2, .case-h3, .deck-title, .case-quote blockquote, .case-figure, .case-stat-figure, .case-estimate-figure, .case-next-title, .case-small-title, .case-next-kicker, .case-page .t-label, .case-facts dt, .case-bp figcaption, .case-num, .site-bar, .site-menu, .bottom-title, .case-result-label, .case-stat-label, .sun-foot-title {
+.home-name, .home-title, .home .lin-title, .case-hero .lin-title, .case-h2, .case-h3, .deck-title, .case-quote blockquote, .case-figure, .case-stat-figure, .case-estimate-figure, .case-next-title, .case-small-title, .case-next-kicker, .case-page .t-label, .case-facts dt, .case-bp figcaption, .case-num, .site-bar, .site-menu, .card-title, .case-result-label, .case-stat-label, .sun-foot-title {
   font-family: var(--mono);
 }
 /* one calm scale: the name and a case's title lead, headings a step down, nothing shouts */

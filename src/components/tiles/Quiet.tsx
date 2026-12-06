@@ -6,22 +6,21 @@ import { DotDrift } from "./DotDrift";
    small movement. */
 
 /* About: who I am, in a few lines, two rectangles wide on the green */
-export function AboutTile({ hello, lines, facts, factsTitle }: { hello: string; lines: string[]; facts: string[]; factsTitle: string }) {
+export function AboutTile({ hello, lines, facts }: { hello: string; lines: string[]; facts: string[] }) {
   return (
     <section className="tile tone-leaf">
       <DotDrift />
       <div className="tile-grid">
-        <p className="sr-only">About</p>
-        <div className="tile-stage flex flex-col justify-center gap-3 pr-6">
-          <p className="t-title m-0">{hello}</p>
+        <p className="sr-only">{hello}</p>
+        <div className="tile-stage about-tile-words">
           {lines.map((l) => (
-            <p key={l} className="t-body m-0 max-w-[34rem]">
+            <p key={l} className="t-body m-0">
               {l}
             </p>
           ))}
         </div>
         <p className="sr-only">{facts.join(" · ")}</p>
-        <BottomText title={factsTitle} text={facts.join(" · ")} />
+        <BottomText title={hello} text={facts.join(" · ")} />
       </div>
     </section>
   );
