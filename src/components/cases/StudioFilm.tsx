@@ -189,6 +189,8 @@ export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: st
       // only while it's on screen
       // the case page continues the film from where its home card was; the card tells where it is
       const from = hero ? takeFilm(slug) : null;
+      // (in development, the timeline can be stepped from outside, to record the film)
+      if (process.env.NODE_ENV !== "production") (window as unknown as { __sx?: gsap.core.Timeline }).__sx = tl;
       if (from !== null) tl.time(from % tl.duration());
       if (!hero) registerFilm(slug, { time: () => tl.time(), playing: () => tl.isActive(), tl });
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()));

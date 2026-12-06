@@ -18,7 +18,8 @@ import * as THREE from "three";
            landing; the water settles
    3.5 s   the new page is live (its film plays)
    4.4 s   the camera pulls back: the new site on other screens pops in all round it
-   7.4 s   back: the screens go, the camera comes in, the water runs backwards to the old page
+   6.5 s   all of it turns dark (a circle from the page) and back to light
+   9.9 s   back: the screens go, the camera comes in, the water runs backwards to the old page
 
    One GSAP timeline, repeating; every tween a fromTo, so the loop is the same every time. Only
    while on screen. With reduced motion it rests on the new page among the screens. */
@@ -114,7 +115,9 @@ const fragment = /* glsl */ `
 
 /* the new site on other screens, scattered round it: they pop in as the camera pulls back,
    nearest first (calm captures only) */
-const S = `${IMG}/screens`;
+const S = `${IMG}/film-screens`; // (each with its dark twin, -dark: the same moment, the same place)
+const darkOf = (src: string) => src.replace(/\.webp$/, "-dark.webp");
+const SITE_DARK = `${IMG}/site-dark.webp`; // (the new page itself, dark)
 const SCREENS = [
   { src: `${S}/p-pain.webp`, left: 455, top: 470, width: 34, height: 74 },
   { src: `${S}/p-one-view.webp`, left: 330, top: 598, width: 34, height: 74 },
@@ -144,8 +147,10 @@ const IN = { x: 490, y: 600 }; // off the view's bottom-right
 const CLICK_AT = 2.0;
 const LIVE = CLICK_AT + DROP; // the water is still: the new page is live
 const OUT = 4.4; // the camera pulls back (soon after the new page is live)
-const HOME = 7.4; // the screens go, the camera comes back in
-const BACK = 9.0; // the water runs backwards
+const NIGHT = OUT + 2.1; // all of it turns dark, a circle spreading from the page (the film's own white stays)
+const DAY = NIGHT + 2.1; // and back to light
+const HOME = DAY + 1.35; // the screens go, the camera comes back in
+const BACK = HOME + 1.6; // the water runs backwards
 const BACK_DONE = BACK + DROP;
 const LIVE_FOR = BACK - LIVE;
 const END_AT = BACK_DONE + 0.5;
@@ -269,6 +274,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
         show(cursor, true);
         gsap.set(press, { scale: 1 });
         gsap.set(screens, { scale: 0, y: 0 });
+        gsap.set(cam, { "--nr": "0px" });
         gsap.set(screens, { x: 0 });
         gsap.set(sheets, { x: 0, y: 0, scale: 1, rotation: 0, transformOrigin: "50% 50%" });
       };
@@ -316,6 +322,12 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
       go(sheets, { y: 0 }, { y: -0.8 }, LIVE + 0.05, 0.4, "sine.inOut");
       go(sheets, { y: -0.8 }, { y: 0 }, OUT - 0.4, 0.6, "sine.inOut");
       tl.fromTo(view, { ...C_MAP }, { ...C_DRIFT, duration: HOME - OUT - 1.6, ease: "sine.inOut", onUpdate: look }, OUT + 1.6);
+
+      /* the whole site turns dark (every screen and the page itself, from the page out, like a
+         theme switch) and light again; only the site, never the film's white */
+      const NIGHT_R = Math.max(...SCREENS.flatMap((sc) => [sc.left, sc.left + sc.width].flatMap((x) => [sc.top, sc.top + sc.height].map((y) => Math.hypot(x - CLICK.x, y - CLICK.y))))) + 8;
+      go(cam, { "--nr": "0px" }, { "--nr": `${NIGHT_R}px` }, NIGHT, 1.15, "power2.inOut");
+      go(cam, { "--nr": `${NIGHT_R}px` }, { "--nr": "0px" }, DAY, 1.05, "power2.inOut");
 
       /* 5. back: the screens go, the camera comes in, and the water runs backwards: the ripples
          gather into the click and the old page is back. (The water takes the film's frame of
@@ -384,8 +396,9 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
         <div className="vx-cam" data-cam="">
           {/* the new site on other screens, waiting as points */}
           {SCREENS.map((sc) => (
-            <div key={sc.src} data-screen="" className="vx-screen" style={{ left: sc.left, top: sc.top, width: sc.width, height: sc.height }}>
+            <div key={sc.src} data-screen="" className="vx-screen" style={{ left: sc.left, top: sc.top, width: sc.width, height: sc.height, ["--nx" as string]: `${CLICK.x - sc.left}px`, ["--ny" as string]: `${CLICK.y - sc.top}px` }}>
               <img src={sc.src} alt="" />
+              <img src={darkOf(sc.src)} alt="" className="vx-night" />
             </div>
           ))}
 
@@ -401,6 +414,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
           <div data-live="" data-sheet="" className="vx-page vx-live" style={{ ...CARD, opacity: 0 }}>
             <img src={NEW} alt="" />
             <video data-film="" className="vx-film" src={FILM} muted playsInline preload="auto" />
+            <img src={SITE_DARK} alt="" className="vx-night" style={{ ["--nx" as string]: `${CLICK.x - CARD.left}px`, ["--ny" as string]: `${CLICK.y - CARD.top}px` }} />
           </div>
 
           {/* the designer's hand */}
