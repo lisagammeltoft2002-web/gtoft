@@ -1,6 +1,6 @@
 "use client";
 
-import { noteFilm, registerFilm, takeFilm } from "./filmClock";
+import { noteFilm, pauseOnClick, registerFilm, takeFilm } from "./filmClock";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState, ViewTransition } from "react";
@@ -102,6 +102,7 @@ export function useFilm(
     const ready = (on: boolean) => cta?.classList.toggle("is-ready", on);
     let ro: ResizeObserver | null = null;
 
+    let unclick = () => {};
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
 
@@ -229,6 +230,16 @@ export function useFilm(
         gsap.set(cur, { autoAlpha: 0 });
       }
       if (!auto && slug) registerFilm(slug, { time: () => tl.time(), playing: () => tl.isActive(), tl });
+      // on the case page, a click pauses it (while it plays) and plays it on again
+      if (auto)
+        unclick = pauseOnClick(stage, () => {
+          if (tl.isActive()) {
+            tl.pause();
+            return true;
+          }
+          if (tl.paused() && tl.progress() < 1) tl.play();
+          return false;
+        });
 
       let fades: gsap.core.Tween[] = [];
       ctl.current = {
@@ -251,6 +262,7 @@ export function useFilm(
     }, root);
 
     return () => {
+      unclick();
       ro?.disconnect();
       ctl.current = null;
       if (!auto && slug) registerFilm(slug, null);

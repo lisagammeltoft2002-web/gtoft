@@ -1,17 +1,17 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { registerFilm, takeFilm } from "./filmClock";
+import { pauseOnClick, registerFilm, takeFilm } from "./filmClock";
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 /* Velory Studio as a film.
 
-   0.6 s  very close on a message: one small row with the send button inside, alone on white.
-          The prompt types itself, the row grows out to both sides with it, and the camera
-          follows the words as they're written. Each letter drops in softly as it fades in,
-          at a calm pace, and the whole sentence holds a moment so it can be read
-   2.6 s  the camera pulls back to the whole row, and the send button presses itself: it
+   0.6 s  close on a message: one small row with the send button inside, alone on white,
+          always whole and centred. The prompt types itself, the row grows out to both sides
+          with it. Each letter drops in softly as it fades in, at a calm pace, and the whole
+          sentence holds a moment so it can be read
+   2.6 s  the send button presses itself: it
           squishes, its arrow shoots up out of it and a new one rises in, a ring pulses out
    3.6 s  THE TURN: the message box turns away like a card and fades, and the finished banner
           turns in from the other side and fades up in its place
@@ -34,7 +34,7 @@ const PROMPT = "Make an onboarding banner: “Everything ready for the first day
 
 /* world px */
 const SLIDE = { left: 192, top: 128, width: 256, height: 144, borderRadius: 4 };
-const CAM_TYPE = 3.1, CAM_CLOSE = 2.1, CAM_MID = 1.45, CAM_WALL = 1.0, CAM_DARK = 1.035;
+const CAM_CLOSE = 2.1, CAM_MID = 1.45, CAM_WALL = 1.0, CAM_DARK = 1.035;
 
 /* the turn: how far each side is turned (and how small) when it can't be seen */
 const AWAY = { rotationY: -70, scale: 0.92, opacity: 0 };
@@ -82,12 +82,8 @@ export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: st
     const words = one("[data-words]"), line = one("[data-line]"), btn = one("[data-btn]"), arrow = one("[data-arrow]"), ring = one("[data-ring]");
     const letters = q("[data-ch]") as HTMLElement[];
     const made = MADE.map((m) => one(`[data-made="${m.id}"]`));
-    // the written row's full width, and where its words end (world px) once they're all there:
-    // the message is centred, so its right end is half its width right of the middle
+    // the written row's full width
     const full = () => line.offsetWidth;
-    const end = () => 320 + (4 + 14 + 4 + full()) / 2 - 4 - 14 - 6;
-    // the camera's x that puts the end of the words in the middle of the view, at zoom z
-    const follow = (z: number) => () => -(end() - 320) * z;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { immediateRender: false } });
@@ -111,7 +107,7 @@ export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: st
         gsap.set(msg, { ...FLAT, transformPerspective: 700, transformOrigin: "320px 200px" });
         gsap.set(banner, { ...COMING, transformPerspective: 700, transformOrigin: "50% 50%" });
         gsap.set(btn, { scale: 1 });
-        gsap.set(cam, { scale: CAM_TYPE, x: 0 });
+        gsap.set(cam, { scale: CAM_CLOSE, x: 0 }); // (the whole message box in view, centred, all the time)
         gsap.set(drift, { x: 0, y: 0 });
         gsap.set(dark, { clipPath: night(0) });
         gsap.set(arrow, { y: 0 });
@@ -124,15 +120,12 @@ export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: st
       first();
       tl.call(first, [], 0);
 
-      /* 1. the prompt types itself; the row grows out to both sides with it, and the camera
-         keeps the newest words in the middle (the end moves at half the typing's pace, since
-         the row grows both ways) */
+      /* 1. the prompt types itself; the row grows out to both sides with it, the whole box in
+         view and centred all the while */
       write(0.6);
-      go(cam, { x: 0 }, { x: follow(CAM_TYPE) }, 0.6, WRITE + 0.1, "sine.inOut"); // (eased at both ends, so the view never jerks into motion)
 
-      /* 2. the camera pulls back to the whole row; the send button presses itself: it
-         squishes, its arrow shoots up out of it and a new one rises in, a ring pulses out */
-      go(cam, { x: follow(CAM_TYPE), scale: CAM_TYPE }, { x: 0, scale: CAM_CLOSE }, 2.6, 0.75, "power2.inOut");
+      /* 2. the send button presses itself: it squishes, its arrow shoots up out of it and a
+         new one rises in, a ring pulses out */
       tl.fromTo(btn, { scale: 1 }, { scale: 0.82, duration: 0.1, ease: "power2.in" }, 3.25).fromTo(btn, { scale: 0.82 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, 3.35);
       go(arrow, { y: 0 }, { y: -12 }, 3.3, 0.18, "power2.in");
       go(arrow, { y: 12 }, { y: 0 }, 3.48, 0.3, "back.out(2)");
@@ -176,7 +169,6 @@ export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: st
       go(cam, { scale: CAM_MID }, { scale: CAM_CLOSE }, 12.2, 1.4, "power2.inOut");
       // the prompt is erased, the placeholder is back: the first frame
       unwrite(13.8);
-      go(cam, { scale: CAM_CLOSE }, { scale: CAM_TYPE }, 14.4, 0.7, "power2.inOut");
       tl.set({}, {}, 15.1);
       // everything after the writing waits until it's done and has been read a moment
       const SHIFT = 0.6 + WRITE + 0.85 - 2.6; // (0.85 s to read it, once it's all there)
@@ -193,9 +185,23 @@ export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: st
       if (process.env.NODE_ENV !== "production") (window as unknown as { __sx?: gsap.core.Timeline }).__sx = tl;
       if (from !== null) tl.time(from % tl.duration());
       if (!hero) registerFilm(slug, { time: () => tl.time(), playing: () => tl.isActive(), tl });
-      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()));
+      let held = false, seen = false; // (held: paused by a click on the case page)
+      const io = new IntersectionObserver(([e]) => {
+        seen = e.isIntersecting;
+        if (seen && !held) tl.play();
+        else tl.pause();
+      });
       io.observe(root);
+      const unclick = hero
+        ? pauseOnClick(root, () => {
+            held = !held;
+            if (held || !seen) tl.pause();
+            else tl.play();
+            return held;
+          })
+        : () => {};
       return () => {
+        unclick();
         io.disconnect();
         if (!hero) registerFilm(slug, null);
       };

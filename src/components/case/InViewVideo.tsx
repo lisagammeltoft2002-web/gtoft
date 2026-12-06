@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /* A screen recording that plays quietly while it is on screen and stops when it leaves.
-   Muted and looping, with a small pause button in the corner: once you pause it, it stays
-   paused. With reduced motion it waits on its first frame until you press play. */
+   Muted and looping; click it (or the small button in the corner) to pause: once you pause
+   it, it stays paused. With reduced motion it waits on its first frame until you press play. */
 export function InViewVideo({ base, poster, label }: { base: string; poster: string; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const held = useRef(false); // paused by you (or by reduced motion), so scrolling won't restart it
@@ -48,6 +48,7 @@ export function InViewVideo({ base, poster, label }: { base: string; poster: str
         playsInline
         preload="none"
         aria-label={label}
+        onClick={toggle}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       >

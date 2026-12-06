@@ -51,3 +51,34 @@ export function takeFilm(slug: string): number | null {
   // (not used up: React may set the film up twice while the page arrives; it expires instead)
   return saved.time + (performance.now() - saved.at) / 1000;
 }
+
+/** on the case page, a film pauses and plays again when you click it (or press Enter or Space
+    on it): it becomes a button saying which. `toggle` does it and says whether it's now held */
+export function pauseOnClick(el: HTMLElement, toggle: () => boolean) {
+  const label = (held: boolean) => {
+    el.setAttribute("aria-pressed", String(held));
+    el.setAttribute("aria-label", held ? "Play the film" : "Pause the film");
+    if (held) el.dataset.held = "";
+    else delete el.dataset.held;
+  };
+  const click = () => label(toggle());
+  const key = (e: KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    click();
+  };
+  el.setAttribute("role", "button");
+  el.tabIndex = 0;
+  el.classList.add("film-pausable");
+  label(false);
+  el.addEventListener("click", click);
+  el.addEventListener("keydown", key);
+  return () => {
+    el.removeEventListener("click", click);
+    el.removeEventListener("keydown", key);
+    el.removeAttribute("role");
+    el.removeAttribute("aria-pressed");
+    el.removeAttribute("aria-label");
+    el.classList.remove("film-pausable");
+  };
+}

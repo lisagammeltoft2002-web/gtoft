@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- small pictures inside a scaled world, sized by the film */
-import { registerFilm, takeFilm } from "./filmClock";
+import { pauseOnClick, registerFilm, takeFilm } from "./filmClock";
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import * as THREE from "three";
@@ -366,13 +366,25 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
       const from = hero ? takeFilm(slug) : null;
       if (from !== null) tl.time(from % tl.duration());
       if (!hero) registerFilm(slug, { time: () => tl.time(), playing: () => tl.isActive(), tl });
+      let held = false, seen = false; // (held: paused by a click on the case page)
       const io = new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) tl.play();
+        seen = e.isIntersecting;
+        if (seen && !held) tl.play();
         else tl.pause();
-        sync(e.isIntersecting);
+        sync(seen && !held);
       });
       io.observe(root);
+      const unclick = hero
+        ? pauseOnClick(root, () => {
+            held = !held;
+            if (held || !seen) tl.pause();
+            else tl.play();
+            sync(seen && !held);
+            return held;
+          })
+        : () => {};
       return () => {
+        unclick();
         io.disconnect();
         film.pause();
         if (!hero) registerFilm(slug, null);

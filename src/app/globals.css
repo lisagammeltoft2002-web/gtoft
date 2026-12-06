@@ -1613,3 +1613,7 @@ html:active-view-transition-type(nav-back)::view-transition-image-pair(.case-mor
 /* what colleagues said: reported speech on white tiles, who said it underneath */
 .case-voice { gap: 14px; padding: var(--pad); }
 .case-voice-said { margin: 0; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -0.01em; color: var(--soft); text-wrap: pretty; }
+
+/* films and clips on the case pages pause on a click */
+.film-pausable, .case-shot-video { cursor: pointer; }
+.film-pausable:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
