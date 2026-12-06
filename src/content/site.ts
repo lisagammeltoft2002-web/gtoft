@@ -184,8 +184,6 @@ export const caseLabels = {
   next: "Next case",
   more: "More work",
   live: "See it live",
-  talkKicker: "Want to hear more about this one?",
-  talk: "Let’s talk",
   newTab: "(opens in a new tab)",
 };
 

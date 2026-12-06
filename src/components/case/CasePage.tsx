@@ -16,7 +16,7 @@ import { HeroSettle, InsightMotion } from "./Scrubbed";
 import { VeloryComCase } from "@/components/cases/VeloryComCase";
 import { StudioCase } from "@/components/cases/StudioCase";
 import { InsightsCase } from "@/components/cases/InsightsCase";
-import { board, caseLabels as L, caseStudies, site, type CaseMedia, type CaseStudy } from "@/content/site";
+import { board, caseLabels as L, caseStudies, type CaseMedia, type CaseStudy } from "@/content/site";
 
 /* A case study's own page: the home page card, opened. Going in, the card grows until its
    film fills the window. Under it, the home page's look and Velory's own product look: the
@@ -310,17 +310,13 @@ function Learned({ lines }: { lines: string[] }) {
   );
 }
 
-/* the way on: the same bending row of cases as on the home page, without this one; then
-   the live site and a talk */
+/* the way on: the live site first, then the same bending row of cases as on the home page,
+   without this one */
 function WayOn({ slug, live }: { slug: string; live?: CaseStudy["live"] }) {
   return (
     <nav className="case-end" id="next" data-chapter="next" aria-label="Where to next">
-      <section className="case-more" aria-labelledby="case-more-title">
-        <h2 id="case-more-title" className="case-h2">{L.more}</h2>
-        <CaseRail items={caseCards(slug)} back={false} />
-      </section>
-      <Reveal className="case-end-row" stagger>
-        {live && (
+      {live && (
+        <Reveal className="case-end-row" stagger>
           <a href={live.url} target="_blank" rel="noopener noreferrer" className="case-small case-visit">
             <span>
               <span className="case-kicker">{L.live}</span>
@@ -331,17 +327,12 @@ function WayOn({ slug, live }: { slug: string; live?: CaseStudy["live"] }) {
               <Arrow />
             </span>
           </a>
-        )}
-        <a href={`mailto:${site.email}`} className="case-small case-talk">
-          <span>
-            <span className="case-kicker">{L.talkKicker}</span>
-            <span className="case-small-title">{L.talk}</span>
-          </span>
-          <span className="case-cta" aria-hidden="true">
-            <Arrow />
-          </span>
-        </a>
-      </Reveal>
+        </Reveal>
+      )}
+      <section className="case-more" aria-labelledby="case-more-title">
+        <h2 id="case-more-title" className="case-h2">{L.more}</h2>
+        <CaseRail items={caseCards(slug)} back={false} />
+      </section>
     </nav>
   );
 }

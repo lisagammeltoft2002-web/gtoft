@@ -28,6 +28,9 @@ export function EdgeMedia({ side, children }: { side: "left" | "right"; children
     // until then), otherwise the image that's visible (light or dark)
     const poster = new Image();
     const live = () => {
+      // a picture that hands over its own (the light/dark switch, mid-circle)
+      const own = b.querySelector<HTMLElement & { edgeLive?: () => TexImageSource | null }>("[data-edge-live]");
+      if (own?.edgeLive) return own.edgeLive();
       const v = b.querySelector("video");
       if (v) {
         if (v.readyState >= 2) return v;

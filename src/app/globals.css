@@ -517,9 +517,9 @@ html:has(.case-page:not([style*="display"])) body { height: auto; overflow-x: hi
 .case-pair { background: var(--card); transition: background-color 0.6s ease; }
 .case-pair.is-dark { background: #141518; }
 .case-pair-frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
-.case-pair img { transition: opacity 0.6s ease; }
-.case-pair-dark, .case-pair.is-dark .case-pair-light { opacity: 0; }
-.case-pair.is-dark .case-pair-dark { opacity: 1; }
+.case-pair, .case-pair-frame { --wipe-x: 100%; --wipe-y: 0px; --wipe-r: 0px; }
+/* the dark one lies on the light one, shown inside a circle that spreads from the switch (ThemePair) */
+.case-pair-dark { clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y)); }
 .case-pair-toggle { position: absolute; z-index: 3; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: var(--text); color: #fff; font-family: var(--mono); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.6s ease, color 0.6s ease, transform 0.35s var(--out); }
 .case-pair-toggle svg { transition: transform 0.6s var(--out); }
 .case-pair.is-dark .case-pair-toggle { background: #fff; color: var(--text); }
@@ -626,6 +626,7 @@ html:has(.case-page:not([style*="display"])) body { height: auto; overflow-x: hi
 .case-next:hover .case-next-shot img { transform: scale(1.035); }
 .case-next:focus-visible, .case-small:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .case-end-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--gap); }
+.case-end > .case-end-row { margin-bottom: calc(var(--head) * 1.5); } /* (the live site, then a clear breath before "More work") */
 .case-small { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 22px 22px 28px; border-radius: var(--radius); background: var(--card); color: var(--text); text-decoration: none; }
 .case-small-title { display: block; margin-top: 6px; font-weight: 500; font-size: clamp(20px, 1.8vw, 26px); letter-spacing: -0.03em; }
 .case-visit .case-cta svg { transform: rotate(-45deg); }
@@ -1258,7 +1259,6 @@ html[data-intro="done"] main { transition: opacity 0.9s ease, transform 1.2s cub
 .case-page .case-next.tone-night .case-cta { background: var(--night); color: #fff; }
 .case-next.tone-night:focus-visible { outline-color: var(--night); }
 /* the invitation to talk: white, its arrow yellow on black like the next case's */
-.case-page .case-talk .case-cta { background: var(--night); color: #fff; }
 
 @media (max-width: 860px) {
   .case-panel { --frame: 6px; border-radius: 20px; padding-inline: calc(var(--inset) - var(--frame) + 4px); }
