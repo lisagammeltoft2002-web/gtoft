@@ -1560,6 +1560,7 @@ a, button, [role="button"], input { touch-action: manipulation; }
 @keyframes case-corners-out { from { border-radius: var(--r-panel); } to { border-radius: var(--r-card); } }
 html:active-view-transition-type(nav-forward)::view-transition-image-pair(.case-morph) { animation: 0.82s case-corners-in both; }
 html:active-view-transition-type(nav-back)::view-transition-image-pair(.case-morph) { animation: 0.82s case-corners-out both; }
+html.vt-back::view-transition-image-pair(.case-morph) { animation: 0.82s case-corners-out both; } /* (a browser back: see case/BackMorph) */
 /* the same moment on both ends: a short swap, not a long crossfade */
 ::view-transition-old(.case-morph), ::view-transition-new(.case-morph) { animation-duration: 0.28s; }
 ::view-transition-new(.case-title-rise) { animation: 0.8s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both vt-rise; }

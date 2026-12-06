@@ -4,6 +4,7 @@ import { Arrow } from "@/components/cases/Film";
 import { Journey } from "./Journey";
 import { InViewVideo } from "./InViewVideo";
 import { ThemePair } from "./ThemePair";
+import { BackMorph } from "./BackMorph";
 import { CountUp } from "./CountUp";
 import { EdgeMedia } from "./EdgeMedia";
 import { ScreenWall } from "./ScreenWall";
@@ -43,6 +44,7 @@ export function CasePage({ slug }: { slug: string }) {
 
   return (
     <main id="main" className="case-page">
+      <BackMorph slug={slug} />
       <Hero copy={board.cases[slug]} hero />
       <HeroSettle />
 

@@ -67,6 +67,9 @@ function looped(items: Item[]): Card[] {
   return Array.from({ length: copies }, (_, k) => items.map((it) => ({ ...it, key: `${it.id}-${k}`, copy: k }))).flat();
 }
 
+// where the home page's row stood when a case was opened from it (relative to its start)
+let keptHome: number | null = null;
+
 export function CaseRail({ items: given, back = true }: { items: Item[]; back?: boolean }) {
   const items = looped(given);
   const n = items.length;
@@ -84,6 +87,16 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
   useLayoutEffect(() => {
     if (back) boardBack();
   }, [back]);
+
+  // every case page is fetched ahead, so a click always finds it ready and the card can grow
+  // straight into it (a page still loading can't take part in the morph)
+  const hrefs = [...new Set(given.map((it) => it.href))].join(" ");
+  useLayoutEffect(() => {
+    const go = () => hrefs.split(" ").forEach((h) => router.prefetch(h));
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback;
+    if (idle) idle(go);
+    else window.setTimeout(go, 600);
+  }, [hrefs, router]);
 
   useLayoutEffect(() => {
     const rail = railRef.current, host = glRef.current;
@@ -109,6 +122,12 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
     const glide = new Glide(L.pitch, still.matches);
     glide.origin = L.origin;
     glide.position = glide.target = L.origin;
+    // back from a case: the row is where it was when the case was opened, so the film shrinks
+    // back into the very card it grew out of (the page is rebuilt on the way back)
+    if (back && keptHome !== null) {
+      glide.position = glide.target = L.origin + keptHome;
+      keptHome = null;
+    }
 
     /* ---- the drawn edges (only with real graphics hardware; otherwise plain cards) */
     let gl: EdgeGl | null = null;
@@ -322,6 +341,7 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       const index = (e as CustomEvent<number>).detail;
       if (typeof index !== "number" || !cards[index]) return;
       glide.hold();
+      if (back) keptHome = glide.position - L.origin;
       opening = index;
       lastMask = "";
       mask(zoneFor(inner, 0));
