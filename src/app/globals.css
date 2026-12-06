@@ -1190,9 +1190,9 @@ html[data-intro="done"] main { transition: opacity 0.9s ease, transform 1.2s cub
 .vx-world { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
 .vx-cam { position: absolute; left: 0; top: 0; width: 640px; height: 720px; transform-origin: 0 0; }
 .vx-screen { position: absolute; z-index: 1; transform-origin: 50% 50%; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: 0 0 0.5px rgb(var(--glow-blue) / 0.08), 0 0 10px rgb(var(--glow-blue) / 0.12); }
-.vx-screen img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.vx-screen img, .vx-screen video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
 /* dark mode: each screen's dark twin over it, inside one circle that spreads from the page (--nr on the camera) */
-.vx-screen img.vx-night { position: absolute; inset: 0; }
+.vx-screen .vx-night { position: absolute; inset: 0; }
 .vx-night { clip-path: circle(var(--nr, 0px) at var(--nx) var(--ny)); }
 /* the page: old, as water while the drop changes it, and the new one live */
 .vx-page { position: absolute; z-index: 2; overflow: hidden; border-radius: 6px; background: #fff; }

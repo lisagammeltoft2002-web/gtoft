@@ -118,19 +118,21 @@ const fragment = /* glsl */ `
 const S = `${IMG}/film-screens`; // (each with its dark twin, -dark: the same moment, the same place)
 const darkOf = (src: string) => src.replace(/\.webp$/, "-dark.webp");
 const SITE_DARK = `${IMG}/site-dark.webp`; // (the new page itself, dark)
-const SCREENS = [
-  { src: `${S}/p-pain.webp`, left: 455, top: 470, width: 34, height: 74 },
-  { src: `${S}/p-one-view.webp`, left: 330, top: 598, width: 34, height: 74 },
-  { src: `${S}/d-pains.webp`, left: 40, top: 480, width: 116, height: 73 },
-  { src: `${S}/p-ring.webp`, left: 150, top: 388, width: 34, height: 74 },
-  { src: `${S}/bp-desktop.webp`, left: 500, top: 478, width: 124, height: 76 },
-  { src: `${S}/t-trusted.webp`, left: 165, top: 590, width: 58, height: 84 },
-  { src: `${S}/d-features.webp`, left: 400, top: 600, width: 116, height: 73 },
-  { src: `${S}/t-ring.webp`, left: 480, top: 370, width: 58, height: 84 },
-  { src: `${S}/d-ring.webp`, left: 20, top: 378, width: 116, height: 73 },
-  { src: `${S}/bp-phone.webp`, left: 40, top: 580, width: 32, height: 77 },
-  { src: `${S}/bp-tablet.webp`, left: 560, top: 598, width: 56, height: 75 },
+// (each a different page; the ones that move on the real site are clips here, playing)
+const SCREENS: { src: string; left: number; top: number; width: number; height: number; clip?: true }[] = [
+  { src: `${S}/home-pains-phone.webp`, left: 455, top: 470, width: 34, height: 74 },
+  { src: `${S}/home-global-it-phone.webp`, left: 330, top: 598, width: 34, height: 74 },
+  { src: `${S}/blog-desktop.webp`, left: 40, top: 480, width: 116, height: 73 },
+  { src: `${S}/home-ring-phone.webp`, left: 150, top: 388, width: 34, height: 74, clip: true },
+  { src: `${S}/pricing-desktop.webp`, left: 500, top: 478, width: 124, height: 76 },
+  { src: `${S}/home-trusted-tablet.webp`, left: 165, top: 590, width: 58, height: 84, clip: true },
+  { src: `${S}/home-features-desktop.webp`, left: 400, top: 600, width: 116, height: 73 },
+  { src: `${S}/story-voyado-tablet.webp`, left: 480, top: 370, width: 58, height: 84 },
+  { src: `${S}/integrations-desktop.webp`, left: 20, top: 378, width: 116, height: 73 },
+  { src: `${S}/workflows-phone.webp`, left: 40, top: 580, width: 32, height: 77, clip: true },
+  { src: `${S}/product-tour-tablet.webp`, left: 560, top: 598, width: 56, height: 75 },
 ];
+const clipOf = (src: string) => src.replace(/\.webp$/, ".mp4");
 
 /* how near each screen is (-1 far .. 1 near): the bigger ones are nearer; for the parallax */
 const SCREEN_DEPTH = SCREENS.map((sc) => Math.max(-1, Math.min(1, (sc.width * sc.height - 4500) / 4500)) * ((sc.left + sc.width / 2 - 320) < 0 ? 1 : -1));
@@ -251,6 +253,14 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
         if (playing) void film.play().catch(() => {});
         else film.pause();
       };
+      // the screens that are clips play while the film plays; stepped with it while it's held
+      const clips = q("[data-screen] video") as HTMLVideoElement[];
+      const clipsPlay = (on: boolean) => clips.forEach((v) => (on ? void v.play().catch(() => {}) : v.pause()));
+      const clipsTo = () => clips.forEach((v) => {
+        if (v.duration) v.currentTime = tl.time() % v.duration;
+      });
+      const stepClips = { t: 0 };
+      tl.fromTo(stepClips, { t: 0 }, { t: 1, duration: HOME - OUT, ease: "none", onUpdate: () => tl.paused() && clipsTo() }, OUT);
       const clock = { t: 0 };
       tl.fromTo(clock, { t: 0 }, { t: LIVE_FOR, duration: LIVE_FOR, ease: "none", onUpdate: () => tl.paused() && sync(false) }, LIVE);
 
@@ -372,6 +382,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
         if (seen && !held) tl.play();
         else tl.pause();
         sync(seen && !held);
+        clipsPlay(seen && !held);
       });
       io.observe(root);
       const unclick = hero
@@ -380,6 +391,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
             if (held || !seen) tl.pause();
             else tl.play();
             sync(seen && !held);
+            clipsPlay(seen && !held);
             return held;
           })
         : () => {};
@@ -409,8 +421,17 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
           {/* the new site on other screens, waiting as points */}
           {SCREENS.map((sc) => (
             <div key={sc.src} data-screen="" className="vx-screen" style={{ left: sc.left, top: sc.top, width: sc.width, height: sc.height, ["--nx" as string]: `${CLICK.x - sc.left}px`, ["--ny" as string]: `${CLICK.y - sc.top}px` }}>
-              <img src={sc.src} alt="" />
-              <img src={darkOf(sc.src)} alt="" className="vx-night" />
+              {sc.clip ? (
+                <>
+                  <video src={clipOf(sc.src)} poster={sc.src} muted loop playsInline preload="auto" />
+                  <video src={clipOf(darkOf(sc.src))} poster={darkOf(sc.src)} muted loop playsInline preload="auto" className="vx-night" />
+                </>
+              ) : (
+                <>
+                  <img src={sc.src} alt="" />
+                  <img src={darkOf(sc.src)} alt="" className="vx-night" />
+                </>
+              )}
             </div>
           ))}
 
