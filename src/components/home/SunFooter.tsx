@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Arrow } from "@/components/cases/Film";
+import { Arrow } from "@/components/Arrow";
 import { TypeLine } from "@/components/TypeLine";
 
 /* The end of the home page: only the way to reach Lisa, in the middle, with sunflowers from

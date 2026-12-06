@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import gsap from "gsap";
 import { TextPlugin } from "gsap/TextPlugin";
+import { Arrow } from "../Arrow";
 import type { CaseCopy } from "@/content/site";
 import { openCase } from "./boardMotion";
 
@@ -389,15 +390,6 @@ export function CaseWords({ copy, slug, hero = false }: { copy: CaseCopy; slug: 
         )}
       </div>
     </div>
-  );
-}
-
-export function Arrow({ back = false, down = false }: { back?: boolean; down?: boolean }) {
-  const turn = back ? "scaleX(-1)" : down ? "rotate(90deg)" : undefined;
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={turn ? { transform: turn } : undefined}>
-      <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 

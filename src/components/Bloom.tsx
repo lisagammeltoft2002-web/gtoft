@@ -410,15 +410,19 @@ export function Bloom({
 
     /* only work while it can be seen (a case page has several of these) */
     let seen = true;
-    const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    // (off screen the loop stops altogether, not just idles; it starts again when it's back)
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    });
     io.observe(canvas);
 
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      if (!seen) {
-        last = now;
-        return;
-      }
+      raf = seen ? requestAnimationFrame(frame) : 0;
+      if (!seen) return;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       real += dt;

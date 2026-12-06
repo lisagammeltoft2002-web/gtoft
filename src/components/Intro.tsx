@@ -131,14 +131,16 @@ export function Intro() {
     };
   }, []);
 
+  // (lazy: while the intro is hidden the browser never fetches the picture; when it plays, the
+  // head script has already asked for it)
   return (
     <div ref={overlay} className="intro" aria-hidden="true">
       <div ref={flower} className="intro-flower">
         <div ref={body} className="intro-body">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={petals} className="intro-layer" src={SRC} alt="" decoding="async" draggable={false} />
+          <img ref={petals} className="intro-layer" src={SRC} alt="" decoding="async" loading="lazy" draggable={false} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={disk} className="intro-layer intro-disk" src={SRC} alt="" decoding="async" draggable={false} />
+          <img ref={disk} className="intro-layer intro-disk" src={SRC} alt="" decoding="async" loading="lazy" draggable={false} />
         </div>
       </div>
     </div>

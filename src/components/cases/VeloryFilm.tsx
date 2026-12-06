@@ -3,7 +3,7 @@
 import { pauseOnClick, registerFilm, takeFilm } from "./filmClock";
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import * as THREE from "three";
+import { createWater } from "./waterGl";
 
 /* velory.com as a film: a water drop. The cursor clicks on the old landing and the page ripples
    like water from the click: the first wave runs out across it, and behind it the page is the
@@ -186,39 +186,24 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
     canvas.setAttribute("aria-hidden", "true"); // (decorative: the film is a picture of the change)
     water.appendChild(canvas);
     const pr = Math.min(4096 / CARD.width, C_REST.z * (root.clientWidth / W || 1) * Math.min(window.devicePixelRatio || 1, 2));
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: false });
-    renderer.setPixelRatio(pr);
-    renderer.setSize(CARD.width, CARD.height, false);
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
-    const render = () => renderer.render(scene, camera);
-    const loader = new THREE.TextureLoader();
-    const oldTex = loader.load(OLD, render), newTex = loader.load(NEW, render);
+    const gl = createWater(canvas, CARD.width, CARD.height, pr, vertex, fragment);
+    const oldTex = gl?.image(OLD), newTex = gl?.image(NEW);
     const frameCanvas = document.createElement("canvas");
-    const frameTex = new THREE.CanvasTexture(frameCanvas);
-    for (const t of [oldTex, newTex, frameTex]) {
-      t.minFilter = THREE.LinearFilter;
-      t.magFilter = THREE.LinearFilter;
-      t.generateMipmaps = false;
-    }
+    let frameTex: WebGLTexture | undefined;
     const fit = CARD.width / 1440; // (fitted to the width: nothing cut at the sides)
     const uniforms = {
-      uOld: { value: oldTex },
-      uNew: { value: newTex as THREE.Texture },
-      uSize: { value: new THREE.Vector2(CARD.width, CARD.height) },
-      uC: { value: new THREE.Vector2(CLICK.x - CARD.left, CLICK.y - CARD.top) },
-      uFit: { value: new THREE.Vector2(1440 * fit, 888 * fit) },
-      uT: { value: 0 },
-      uFar: { value: Math.hypot(CARD.width / 2, CARD.height / 2) },
+      uOld: oldTex!,
+      uNew: newTex!,
+      uSize: [CARD.width, CARD.height] as [number, number],
+      uC: [CLICK.x - CARD.left, CLICK.y - CARD.top] as [number, number],
+      uFit: [1440 * fit, 888 * fit] as [number, number],
+      uT: 0,
+      uFar: Math.hypot(CARD.width / 2, CARD.height / 2),
     };
-    const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, depthTest: false, depthWrite: false });
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
-    quad.frustumCulled = false;
-    scene.add(quad);
     const drop = { t: 0 };
     const draw = () => {
-      uniforms.uT.value = drop.t;
-      render();
+      uniforms.uT = drop.t;
+      gl?.draw(uniforms);
     };
     const show = (el: HTMLElement, on: boolean) => gsap.set(el, { visibility: on ? "visible" : "hidden" });
 
@@ -275,7 +260,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
         Object.assign(view, C_REST);
         look();
         drop.t = 0;
-        uniforms.uNew.value = newTex;
+        uniforms.uNew = newTex!;
         draw();
         layer("old");
         film.pause();
@@ -350,8 +335,8 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
           frameCanvas.width = film.videoWidth;
           frameCanvas.height = film.videoHeight;
           frameCanvas.getContext("2d")?.drawImage(film, 0, 0);
-          frameTex.needsUpdate = true;
-          uniforms.uNew.value = frameTex;
+          frameTex = gl?.canvas(frameCanvas, frameTex);
+          if (frameTex) uniforms.uNew = frameTex;
         }
         drop.t = 1;
         draw();
@@ -404,12 +389,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
     }, root);
     return () => {
       ctx.revert();
-      quad.geometry.dispose();
-      mat.dispose();
-      oldTex.dispose();
-      newTex.dispose();
-      frameTex.dispose();
-      renderer.dispose();
+      gl?.dispose();
       canvas.remove();
     };
   }, [hero, slug]);

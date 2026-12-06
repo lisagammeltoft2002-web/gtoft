@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
-import { Arrow } from "@/components/cases/Film";
+import { Arrow } from "@/components/Arrow";
 import { Journey } from "./Journey";
 import { InViewVideo } from "./InViewVideo";
 import { ThemePair } from "./ThemePair";

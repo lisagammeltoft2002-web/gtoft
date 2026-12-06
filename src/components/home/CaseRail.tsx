@@ -215,9 +215,10 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       }
     };
 
-    /* ---- the loop: runs while the row moves, and while the edges show playing films */
+    /* ---- the loop: runs while the row moves, and while the edges show playing films (at the end
+       of a case page the row counts as unseen until it is: nothing plays, so nothing loads, early) */
     let raf = 0, lastT = 0;
-    let visible = true, hovered = false, focused = false, resting = true, resumeT = 0;
+    let visible = back, hovered = false, focused = false, resting = true, resumeT = 0;
     const frame = (t: number) => {
       raf = 0;
       const dt = Math.min(0.05, Math.max(0.001, (t - lastT) / 1000));
@@ -375,6 +376,21 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       updateDrift();
     });
     io.observe(rail);
+    // at the end of a case page the row's films wait (preload none) until it's a screen away
+    const ahead = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        ahead.disconnect();
+        videos.forEach((v, i) => {
+          if (v && items[i].copy === 0 && v.preload === "none" && v.readyState === 0) {
+            v.preload = "auto";
+            v.load();
+          }
+        });
+      },
+      { rootMargin: "100% 0px" },
+    );
+    if (!back) ahead.observe(rail);
     const vis = () => updateDrift();
     document.addEventListener("visibilitychange", vis);
 
@@ -402,6 +418,7 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       window.clearTimeout(openT);
       ro.disconnect();
       io.disconnect();
+      ahead.disconnect();
       document.removeEventListener("visibilitychange", vis);
       rail.removeEventListener("case-open-card", open);
       rail.removeEventListener("wheel", wheel);
@@ -491,7 +508,9 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
                 onFocus={() => router.prefetch(it.href)}
               >
                 <div className="case-rail-cover" data-cover="">
-                  <video src={it.video} poster={it.poster} muted loop playsInline preload="auto" draggable={false} />
+                  {/* (on the home page only the first copy of each case loads ahead, the repeats when they
+                      come on screen; at the end of a case page none load until the row is near, see the effect) */}
+                  <video src={it.video} poster={it.poster} muted loop playsInline preload={back && it.copy === 0 ? "auto" : "none"} draggable={false} />
                 </div>
               </Link>
             </ViewTransition>

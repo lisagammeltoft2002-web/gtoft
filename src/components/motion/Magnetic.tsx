@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { gsap } from "./gsap";
+import { gsap } from "gsap";
 
 /* The round buttons lean towards the pointer when it comes close, and spring back when it
    leaves: a small physical answer that makes them feel like objects. Any `.case-cta` (but the
@@ -15,6 +15,15 @@ export function Magnetic() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let held: HTMLElement | null = null;
     const release = (el: HTMLElement) => gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
+    // (pointer events can come many times a frame: only the latest one is handled, once a frame)
+    let raf = 0, latest: PointerEvent | null = null;
+    const onMove = (e: PointerEvent) => {
+      latest = e;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (latest) move(latest);
+      });
+    };
     const move = (e: PointerEvent) => {
       const near = [...document.querySelectorAll<HTMLElement>(".case-cta:not(.sun-send), [data-magnetic]")].find((el) => {
         const r = el.getBoundingClientRect();
@@ -31,8 +40,11 @@ export function Magnetic() {
       const cx = r.left - ox + r.width / 2, cy = r.top - oy + r.height / 2;
       gsap.to(near, { x: (e.clientX - cx) * PULL, y: (e.clientY - cy) * PULL, duration: 0.5, ease: "power3.out", overwrite: "auto" });
     };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
   }, []);
   return null;
 }

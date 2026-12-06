@@ -330,7 +330,7 @@ export function AboutCards({ items, title, line }: { items: Item[]; title: strin
     // page has moved on (so it never follows the screen out of the section)
     const scrolled = () => {
       if (open >= 0 && target === 1 && Math.abs(window.scrollY - liftY) > 80) drop1();
-      kick();
+      if (seen || p > 0.001) kick(); // (scrolling elsewhere on the page doesn't wake the desk)
     };
     window.addEventListener("scroll", scrolled, { passive: true });
     window.addEventListener("pointermove", watch, { passive: true });

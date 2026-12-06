@@ -261,12 +261,16 @@ export function createEdgeGl(
   let dirty = true;
   let gone = false;
 
-  type Pic = { tex: WebGLTexture; aspect: number; ready: boolean; live?: Live; shown?: TexImageSource; shownAt: number };
+  type Pic = { tex: WebGLTexture; aspect: number; ready: boolean; live?: Live; shown?: TexImageSource; shownAt: number; w?: number; h?: number };
   const upload = (p: Pic, s: TexImageSource) => {
     const [w, h] = sizeOf(s);
     if (!w || !h) return false;
     gl.bindTexture(gl.TEXTURE_2D, p.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+    // a new frame of the same size goes into the texture already there (no new GPU memory each frame)
+    if (w === p.w && h === p.h) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, s);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+    p.w = w;
+    p.h = h;
     p.aspect = w / h;
     p.ready = true;
     p.shown = s;

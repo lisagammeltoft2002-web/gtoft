@@ -18,6 +18,6 @@ export function caseCards(except?: string) {
     // the card's film, recorded (scratchpad rec/record.mjs steps the film's own timeline frame by
     // frame), and its first frame: the row's card plays it, and its bent edges draw that same video
     poster: `/videos/home/case-${id}.jpg`,
-    video: `/videos/home/case-${id}.mp4`,
+    video: `/videos/home/case-${id}-v2.mp4`, // (re-encoded 2026-12-06: same picture, under half the size)
   }));
 }
