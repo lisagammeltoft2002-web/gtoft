@@ -1782,3 +1782,10 @@ html:active-view-transition .film-pausable::after { opacity: 0; transition: none
 .case-hero { cursor: zoom-out; }
 .case-hero .film-stage, .case-hero .lin-words { cursor: auto; }
 .case-hero .film-pausable { cursor: pointer; }
+
+/* ---- a step's number in the middle of a sunflower (case/StepNum) */
+.step-sun { display: inline-grid; place-items: center; width: 64px; height: 64px; flex: none; color: inherit; }
+.step-sun > * { grid-area: 1 / 1; }
+.step-sun img, .case-tile .step-sun img { width: 100%; height: 100%; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 1; object-fit: contain; }
+/* (the number white on the flower's brown middle, with room round it) */
+.step-sun b { translate: 0 -1px; font: 600 11px/1 var(--mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 2px rgb(50 25 0 / 0.45); }

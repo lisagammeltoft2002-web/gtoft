@@ -1,5 +1,6 @@
 "use client";
 
+import { StepNum } from "./StepNum";
 import { useEffect, useRef, useState } from "react";
 import { Bloom } from "@/components/LazyBloom";
 import { journeyShape } from "@/components/journeyShapes";
@@ -17,7 +18,7 @@ export function Journey({ steps }: { steps: { label: string; note: string; shape
             </Later>
           </div>
           <div className="case-step-words">
-            <span className="case-step-num">{String(i + 1).padStart(2, "0")}</span>
+            <StepNum n={i + 1} className="case-step-num" />
             <h3>{s.label}</h3>
             <p>{s.note}</p>
           </div>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { StepNum } from "./StepNum";
 import { ViewTransition } from "react";
 import { Arrow } from "@/components/Arrow";
 import { Journey } from "./Journey";
@@ -173,7 +174,7 @@ function SalesMap({ map }: { map: NonNullable<CaseStudy["salesMap"]> }) {
           <li key={st.call} className="case-tile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={st.image.src} alt={st.image.alt} width={960} height={600} loading="lazy" />
-            <span className="case-num">{String(i + 1).padStart(2, "0")}</span>
+            <StepNum n={i + 1} className="case-num" />
             <p className="case-tile-title">{st.call}</p>
             <p className="case-tile-text">{marked(st.page)}</p>
           </li>
@@ -196,7 +197,7 @@ function Decisions({ decisions }: { decisions: CaseStudy["decisions"] }) {
           {withMedia.map((d, i) => (
             <Split key={d.title} media={d.image!} side={i % 2 ? "left" : "right"}>
               <div className="case-text">
-                <span className="case-num">{String(decisions.indexOf(d) + 1).padStart(2, "0")}</span>
+                <StepNum n={decisions.indexOf(d) + 1} className="case-num" />
                 <RevealWords as="h3" className="case-h3" text={d.title} />
                 <Reveal>
                   <p className="case-p">{marked(d.body)}</p>
@@ -210,7 +211,7 @@ function Decisions({ decisions }: { decisions: CaseStudy["decisions"] }) {
         <Reveal as="ul" className="case-tiles case-plain" stagger style={{ "--n": plain.length } as React.CSSProperties}>
           {plain.map((d) => (
             <li key={d.title} className="case-tile case-tile-text-only">
-              <span className="case-num">{String(decisions.indexOf(d) + 1).padStart(2, "0")}</span>
+              <StepNum n={decisions.indexOf(d) + 1} className="case-num" />
               <h3 className="case-h3">{d.title}</h3>
               <p className="case-p">{marked(d.body)}</p>
             </li>
