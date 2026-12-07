@@ -70,8 +70,6 @@ const FLOWERS: Flower[] = (
 const LOOK = 16; // most a flower turns towards the cursor, degrees (near ones; far ones less)
 const SWAY = 2.4; // degrees of sway (far ones a little more: thinner stems)
 const ROOM = 12; // px every flower keeps from the footer's edges
-const GAP = 22; // px every flower keeps from the words
-const BLEED = 0.4; // share of a flower that may grow in from past the left or right edge
 const SINK = 0.34; // share of a flower that may sink below the end of the page (the page ends where they're cut)
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -82,16 +80,21 @@ type Status = "idle" | "sending" | "sent" | "error";
    take the whole width, so the side flowers join the band below (left half / right half). */
 function arrange(foot: HTMLElement) {
   const W = foot.clientWidth, H = foot.clientHeight;
+  // px every flower keeps from the words, and the share of a flower that may grow in from past
+  // the left or right edge: on phones and tablets the side clusters sit closer and lean further in
+  const GAP = W < 560 ? 10 : W < 900 ? 16 : 22;
+  const BLEED = W < 560 ? 0.6 : W < 900 ? 0.5 : 0.4;
   const body = foot.querySelector<HTMLElement>(".sun-foot-body");
   if (!W || !H || !body) return;
   const fr = foot.getBoundingClientRect(), br = body.getBoundingClientRect();
   const cl = br.left - fr.left, cr = br.right - fr.left, ct = br.top - fr.top, cb = br.bottom - fr.top;
-  // room for a cluster beside the words? (on a phone or a narrow tablet the words take the
-  // middle, so every flower gathers in the band below, bigger and closer)
-  const sides = W >= 900 && cl > W * 0.17;
+  // a cluster beside the words on every screen, like on a desktop (the words keep a narrower
+  // column on phones and tablets so there's room); only a screen too narrow even for that
+  // gathers every flower in the band below
+  const sides = cl > W * 0.1;
   const band = H - cb - GAP - ROOM;
   // the footer's flower size: on phones and tablets a calmer band of smaller flowers
-  const S = sides ? 1.3 * Math.min(W * 0.2, H * 0.34) : Math.min(W * 0.3, band * 0.42);
+  const S = sides ? 1.3 * Math.min(W * (W < 560 ? 0.34 : W < 900 ? 0.26 : 0.2), H * 0.34) : Math.min(W * 0.3, band * 0.42);
   foot.querySelectorAll<HTMLElement>(".sf").forEach((it, i) => {
     const f = FLOWERS[i];
     // phones and tablets: every third flower rests, so the band has air between the heads

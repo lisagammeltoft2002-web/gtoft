@@ -16,6 +16,14 @@ import { marked } from "./marks";
 
 const START = "top 88%";
 
+/* already scrolled by (or not laid out, on a page kept hidden)? Then it's simply there. (A
+   run-once trigger made after its end kills itself while ScrollTrigger is still refreshing
+   the others, which crashes it: "Cannot read properties of undefined (reading 'end')") */
+export const passed = (el: HTMLElement) => {
+  const r = el.getBoundingClientRect();
+  return r.height === 0 || r.bottom < 0;
+};
+
 type Tag = "div" | "section" | "figure" | "header" | "ul" | "ol" | "dl" | "nav";
 
 export function Reveal({
@@ -32,7 +40,7 @@ export function Reveal({
       const el = ref.current;
       if (!el) return;
       gsap.set(el, { visibility: "visible" });
-      if (reducedMotion()) return;
+      if (reducedMotion() || passed(el)) return;
       const targets = stagger ? Array.from(el.children) : el;
       gsap.from(targets, {
         y: fade ? 0 : 44,
@@ -60,7 +68,7 @@ export function RevealWords({ text, as: As = "p", className = "" }: { text: stri
       const el = ref.current;
       if (!el) return;
       gsap.set(el, { visibility: "visible" });
-      if (reducedMotion()) return;
+      if (reducedMotion() || passed(el)) return;
       const marks = el.querySelectorAll(".hl");
       if (marks.length) {
         // a sentence with a key phrase rises as a whole, then the phrase lights up blue

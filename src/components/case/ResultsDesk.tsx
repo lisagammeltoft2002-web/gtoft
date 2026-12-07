@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { CountUp } from "./CountUp";
+import { passed } from "./Reveal";
 import { gsap, reducedMotion, useGSAP } from "@/components/motion/gsap";
 
 /* The results, laid on the desk like the about-me cards on the home page: big white cards,
@@ -29,7 +30,7 @@ export function ResultsDesk({ cards }: { cards: DeskCard[] }) {
       if (!el || reducedMotion()) return;
       const items = gsap.utils.toArray<HTMLElement>(".desk-card", el);
       // tossed down: from above, turned further, a touch bigger (nearer to you)
-      gsap.from(items, {
+      if (!passed(el)) gsap.from(items, {
         y: -160,
         rotation: (i) => LIE[i % LIE.length].r * -3,
         scale: 1.12,

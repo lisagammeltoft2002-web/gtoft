@@ -66,10 +66,11 @@ export function AboutCards({ items, title, line }: { items: Item[]; title: strin
        it sits inside the stage with a little room */
     const snug = () => {
       if (!W || !H || !stage) return;
-      const phone = W < 700;
-      // extra room for the desk's moves (the tip towards the cursor, the fall in)
+      const phone = W < 900;
+      // extra room for the desk's moves (the tip towards the cursor, the fall in); phones and
+      // tablets have no cursor to tip towards, so their cards may use the width
       const extra = 24;
-      const mx = (phone ? 12 : 32) + extra, mt = 8 + extra, mb = 8 + extra;
+      const mx = phone ? 12 : 32 + extra, mt = 8 + extra, mb = 8 + extra;
       // at the size c is now: put the cards where they rest, centre them in the stage, and say
       // how far anything still sticks out past the room
       const settle = () => {
@@ -133,7 +134,7 @@ export function AboutCards({ items, title, line }: { items: Item[]; title: strin
       const phone = W < 900; // phones and portrait tablets: the desk in two columns
       {
         const [u, v, rz] = DESK[i % DESK.length];
-        const cols = phone ? [[-0.5, -0.9], [0.5, -0.8], [-0.46, 0], [0.52, 0.1], [-0.44, 0.86], [0.48, 0.96]][i] : null;
+        const cols = phone ? [[-0.49, -0.9], [0.49, -0.8], [-0.46, 0], [0.5, 0.1], [-0.44, 0.86], [0.47, 0.96]][i] : null;
         const x = (cols ? cols[0] : u) * c, y = (cols ? cols[1] : v) * c + shiftY;
         // the table: leaning back, a little to the left, tipping a little towards the cursor
         const d = drop[i];

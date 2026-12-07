@@ -25,9 +25,9 @@ import { EDGE, createEdgeGl, type EdgeGl } from "./rail/edgeGl";
      moment of the video. */
 
 const ASPECT = 0.625; // card height / width (16:10, the films' shape)
-const GAP = 24;
+const GAP = 12; // the same gap as every row of cards on the site (--gap)
 const COMPACT = 640;
-const COMPACT_GAP = 16;
+const COMPACT_GAP = 12;
 const SCALE = 0.92; // a touch under half the screen (Lisa 2026-11-30)
 const SEAM = EDGE.seamPx; // the real cards fade into the drawn ones over this many px
 const BEND = 0.4; // where the bend starts, from the outer cards' inner edge towards the screen edge
@@ -43,9 +43,8 @@ function layoutFor(W: number, H: number): Layout {
   const compact = W < COMPACT;
   const gap = compact ? COMPACT_GAP : GAP;
   const most = compact ? W * 0.84 : W / 2;
-  const least = compact ? most : W * 0.46;
   const cardW = Math.min((most - gap) * SCALE, H / ASPECT);
-  const pitch = Math.max(least, cardW + gap);
+  const pitch = cardW + gap; // cards always one --gap apart, like every other row
   return { compact, pitch, cardW, cardH: cardW * ASPECT, half: W / pitch / 2, origin: 0 };
 }
 
@@ -111,7 +110,9 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
     let W = 0, L = layoutFor(1, 1), inner = 0.8;
     const measure = () => {
       W = rail.clientWidth || window.innerWidth;
-      L = layoutFor(W, rail.clientHeight || 400);
+      // the cards fit inside the rail's padding (the room its bent edges flare into)
+      const cs = getComputedStyle(rail);
+      L = layoutFor(W, rail.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) || 400);
       inner = innerEdge(L, W);
       rail.style.setProperty("--card-w", `${L.cardW}px`);
       rail.style.setProperty("--card-h", `${L.cardH}px`);
