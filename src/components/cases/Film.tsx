@@ -9,6 +9,7 @@ import { TextPlugin } from "gsap/TextPlugin";
 import { Arrow } from "../Arrow";
 import type { CaseCopy } from "@/content/site";
 import { openCase } from "./boardMotion";
+import { backHome } from "@/components/case/BackMorph";
 
 gsap.registerPlugin(TextPlugin);
 
@@ -429,12 +430,19 @@ export function CaseFrame({
 }) {
   const plain = bare && !hero;
   const film = stage ?? <FilmStage>{children}</FilmStage>;
+  const router = useRouter();
+  // on the case page: a click on the grey round the film (not the film, not the words) goes
+  // home, the film shrinking back into its card the way it came
+  const outside = (e: React.MouseEvent<HTMLElement>) => {
+    if (e.button !== 0 || (e.target as Element).closest(".film-stage, .lin-words, a, button")) return;
+    if (!backHome()) router.push("/");
+  };
   // on the board the whole card grows into the case page; on the case page only its film is
   // the card's other end (the title under it rises in on its own), so the shapes match and
   // nothing is stretched on the way
   if (hero)
     return (
-      <article ref={frameRef} className="lin-tile film case-hero" aria-label={`${copy.title}: ${copy.role}`} data-case={slug}>
+      <article ref={frameRef} className="lin-tile film case-hero" aria-label={`${copy.title}: ${copy.role}`} data-case={slug} onClick={outside}>
         <ViewTransition name={`case-${slug}`} share="case-morph" default="none">
           {film}
         </ViewTransition>

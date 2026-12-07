@@ -20,18 +20,6 @@ if (typeof document !== "undefined" && typeof document.startViewTransition === "
     // (one transition taking over from another skips the first: not an error)
     t.ready.catch(() => {});
     t.updateCallbackDone.catch(() => {});
-    // React cancels the new page's fade-in (the root's), so the new page would cover the old one
-    // from the first frame: put it back, on the same curve as the morph
-    t.ready
-      .then(() => {
-        const html = document.documentElement;
-        const pseudo = "::view-transition-new(root)";
-        if (html.getAnimations({ subtree: true }).some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === pseudo)) return;
-        const css = getComputedStyle(html);
-        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        html.animate({ opacity: [0, 1] }, { pseudoElement: pseudo, duration: still ? 200 : parseFloat(css.getPropertyValue("--morph")) * 1000 || 700, easing: css.getPropertyValue("--morph-ease").trim() || "ease", fill: "both" });
-      })
-      .catch(() => {});
     const next = onNext;
     onNext = null;
     if (next) t.ready.then(next).catch(() => {});

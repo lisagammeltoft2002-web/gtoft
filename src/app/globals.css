@@ -1453,8 +1453,10 @@ a, button, [role="button"], input { touch-action: manipulation; }
               the same film on both ends (filmClock), so there's no double image
    3. clear   the other cards are pushed away (boardMotion) and the home page fades
    4. arrive  once the frame has nearly landed, the title rises in, then the story under it */
-@keyframes case-corners-in { from { border-radius: var(--r-card); } to { border-radius: var(--r-panel); } }
-@keyframes case-corners-out { from { border-radius: var(--r-panel); } to { border-radius: var(--r-card); } }
+/* (the shadow rides on the morph too: its picture is clipped to the corners, so the page's own
+   shadow would pop in at the end; here it fades in as the film grows, and out as it shrinks) */
+@keyframes case-corners-in { from { border-radius: var(--r-card); box-shadow: none; } to { border-radius: var(--r-panel); box-shadow: var(--glow-big); } }
+@keyframes case-corners-out { from { border-radius: var(--r-panel); box-shadow: var(--glow-big); } to { border-radius: var(--r-card); box-shadow: none; } }
 html:active-view-transition-type(nav-forward)::view-transition-image-pair(.case-morph) { animation: 0.82s case-corners-in both; }
 html:active-view-transition-type(nav-back)::view-transition-image-pair(.case-morph) { animation: 0.82s case-corners-out both; }
 html.vt-back::view-transition-image-pair(.case-morph) { animation: 0.82s case-corners-out both; } /* (a browser back: see case/BackMorph) */
@@ -1760,3 +1762,23 @@ html.vt-back::view-transition-image-pair(.case-morph) { animation: var(--morph) 
 /* the page a case opens from fades out as one picture, on the morph's curve */
 ::view-transition-group(page-out) { animation: none; }
 ::view-transition-old(page-out) { animation: var(--morph) var(--morph-ease) both vt-out; }
+
+/* ---- the case film: a quiet round button, bottom left (just the icon), that a click pauses it (on hover; and
+   while it's paused, so a still film says why, on touch too). Outside the film, on the
+   case page's first screen, a click goes home (the film zooms back into its card) */
+.film-pausable::after {
+  content: ""; position: absolute; left: 14px; bottom: 14px; z-index: 5; pointer-events: none;
+  width: 28px; height: 28px; border-radius: 50%; background: var(--bg) no-repeat 50% 50% / 10px 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='1.5' y='1' width='2.4' height='8' rx='.6' fill='%2334322e'/%3E%3Crect x='6.1' y='1' width='2.4' height='8' rx='.6' fill='%2334322e'/%3E%3C/svg%3E");
+  opacity: 0; translate: 0 4px; transition: opacity 0.2s ease, translate 0.2s ease;
+}
+.film-pausable[data-held]::after {
+  background-position: 55% 50%; /* (a triangle sits a hair right of centre to look centred) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1.2v7.6c0 .4.4.6.7.4l6-3.8a.5.5 0 0 0 0-.8l-6-3.8c-.3-.2-.7 0-.7.4z' fill='%2334322e'/%3E%3C/svg%3E");
+}
+@media (hover: hover) { .film-pausable:hover::after { opacity: 1; translate: 0 0; } }
+.film-pausable:focus-visible::after, .film-pausable[data-held]::after { opacity: 1; translate: 0 0; }
+html:active-view-transition .film-pausable::after { opacity: 0; transition: none; }
+.case-hero { cursor: zoom-out; }
+.case-hero .film-stage, .case-hero .lin-words { cursor: auto; }
+.case-hero .film-pausable { cursor: pointer; }

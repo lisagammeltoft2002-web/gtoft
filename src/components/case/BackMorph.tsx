@@ -58,6 +58,10 @@ function onNavigate(e: Event) {
   if (!film || !r || r.width === 0 || r.bottom < 0) return; // (the film isn't on screen: an ordinary back)
   showing = null;
   name(film, slug, true);
+  // the case page's first screen fades out as one picture on the morph's curve, uncovering the
+  // home page, the way the home page faded going in (the page's own picture is see-through)
+  const hero = film.closest<HTMLElement>(".case-hero");
+  if (hero) hero.style.viewTransitionName = "page-out";
   const html = document.documentElement;
   html.classList.add("vt-back");
   // the back waits (it doesn't commit, so the router doesn't move) until the transition has its
@@ -83,6 +87,7 @@ function onNavigate(e: Event) {
   });
   const done = () => {
     name(to, slug, false);
+    if (hero) hero.style.viewTransitionName = ""; // (kept till now: React's own transition takes over and takes its picture too)
     window.setTimeout(() => html.classList.remove("vt-back"), 1200);
   };
   t.finished.then(done, done);
