@@ -681,8 +681,6 @@ html:has(.home) body { overflow: visible; overflow-x: clip; }
 .case-rail-link:focus-visible { outline: 2px solid #34322e; outline-offset: 4px; }
 .case-rail-cover { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: #fff; }
 .case-rail-cover video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-.case-rail-card.is-lifting .case-rail-link { transform: scale(0.975); transition: transform 0.09s cubic-bezier(0.3, 0, 0.4, 1); }
-@media (prefers-reduced-motion: reduce) { .case-rail-card.is-lifting .case-rail-link { transform: none; } }
 .case-rail-card {
   position: absolute;
   left: calc(50% - var(--card-w, 0px) / 2);
@@ -1712,3 +1710,53 @@ main:not([style*="display"]):has(.case-more) ~ .sun-foot { padding-top: calc(var
 /* ---- no cut glows: the case film's wrapper doesn't clip, so the film container's glow
    reaches past it on narrow screens too (the film clips its own picture) */
 .lin-tile.case-hero { overflow: visible; }
+
+/* ---- side margins: one fluid margin for every section, panel and film (Lisa 2026-12-07:
+   a fixed column left huge margins on big screens, a wide one too little on a laptop).
+   ~40px up to a small laptop, growing with the screen: ~120 at 1440, ~230 at 1920, at most 320 */
+:root, .case-page {
+  --side: clamp(clamp(16px, 3vw, 40px), calc(40px + (100vw - 1100px) * 0.235), 320px);
+  --edge: var(--side);
+  --col: 100vw;
+}
+.case-page, .home { --inset: var(--side); }
+.case-hero .lin-words, .case-body { max-width: none; }
+
+/* ---- home, first screen: the name, the line under it and the case row always fit in the
+   window (Lisa 2026-12-07). The row takes whatever height is left and its cards size to it
+   (CaseRail fits the cards to the row); on a big screen the cards stop growing and the
+   whole group sits centred. Only a very small window scrolls. */
+.home { --rail-room: min(var(--inner), 8svh); }
+.home-first { height: 100svh; min-height: 520px; justify-content: center; }
+.home-intro { flex: none; padding-top: calc(var(--bar) + min(var(--inner), 6svh)); }
+.home .case-rail {
+  flex: 1 1 0; height: auto; padding-block: var(--rail-room);
+  min-height: calc(180px + 2 * var(--rail-room));
+  max-height: calc(28.75vw - 7px + 2 * var(--rail-room));
+}
+@media (max-width: 639px) { .home .case-rail { max-height: calc(48.3vw - 7px + 2 * var(--rail-room)); } }
+.home .cards, .home .cards[data-lifted] { margin-top: calc(var(--section) - var(--rail-room)); }
+
+/* ---- entering and leaving a case (Lisa 2026-12-07: "very smoothly, without any lag"): the
+   card (already flat in the middle of the row) grows into the case page's film while the page
+   itself fades over, all on one curve and one duration, starting together; leaving from the top
+   of a case plays the same backwards. Nothing heavy runs meanwhile (motion/afterMorph).
+   Easing: Emil Kowalski's ease-in-out, for things that move across the screen. */
+:root { --morph: 0.7s; --morph-ease: cubic-bezier(0.77, 0, 0.175, 1); }
+::view-transition-group(.case-morph), ::view-transition-group(.case-slide) { animation-duration: var(--morph); animation-timing-function: var(--morph-ease); }
+html:active-view-transition-type(nav-forward)::view-transition-image-pair(.case-morph) { animation: var(--morph) var(--morph-ease) both case-corners-in; }
+html:active-view-transition-type(nav-back)::view-transition-image-pair(.case-morph),
+html.vt-back::view-transition-image-pair(.case-morph) { animation: var(--morph) var(--morph-ease) both case-corners-out; }
+::view-transition-old(root) { animation: var(--morph) var(--morph-ease) both vt-out; }
+::view-transition-new(root) { animation: var(--morph) var(--morph-ease) both vt-in; }
+/* reduced motion: no zoom, only a short fade */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) { animation: 0.2s ease both vt-out !important; }
+  ::view-transition-new(root) { animation: 0.2s ease both vt-in !important; }
+}
+/* the other cards in the row (named, so they're pictures of their own, with only an old side)
+   fade with the page, not with the quick swap of the card that grows */
+::view-transition-old(.case-morph):only-child { animation: var(--morph) var(--morph-ease) both vt-out; }
+/* the page a case opens from fades out as one picture, on the morph's curve */
+::view-transition-group(page-out) { animation: none; }
+::view-transition-old(page-out) { animation: var(--morph) var(--morph-ease) both vt-out; }

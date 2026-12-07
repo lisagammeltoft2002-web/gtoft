@@ -1,10 +1,11 @@
 "use client";
 
+import { afterMorph, nextMorph } from "@/components/motion/afterMorph";
+import { gsap } from "@/components/motion/gsap";
 import { useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { boardBack, openCase } from "../cases/boardMotion";
 import { noteTime } from "../cases/filmClock";
 import { Glide, TUNE, around } from "./rail/glide";
 import { EDGE, createEdgeGl, type EdgeGl } from "./rail/edgeGl";
@@ -68,6 +69,40 @@ function looped(items: Item[]): Card[] {
 
 // where the home page's row stood when a case was opened from it (relative to its start)
 let keptHome: number | null = null;
+// the home row's bent-edge drawing, kept while a case page is open (see startGl)
+let kept: { key: string; gl: EdgeGl } | null = null;
+
+/* The card growing into its case page, if it's off to the side: one movement that slides it to the
+   middle (speeding up) and grows it straight on from there (slowing down), so it never stops
+   between the two. Reshapes the transition's own animation of the card; the page's fade and
+   the card's corners stretch to the same length. */
+function slideFirst(name: string) {
+  const html = document.documentElement;
+  const all = html.getAnimations({ subtree: true });
+  const pseudo = (a: Animation) => (a.effect as KeyframeEffect | null)?.pseudoElement ?? "";
+  const group = all.find((a) => pseudo(a) === `::view-transition-group(${name})`);
+  const fx = group?.effect as KeyframeEffect | undefined;
+  if (!group || !fx) return;
+  const keys: Keyframe[] = fx.getKeyframes().map((k) => ({ ...k, computedOffset: undefined }));
+  const from = keys[0], to = keys[keys.length - 1];
+  if (typeof from.transform !== "string" || typeof from.width !== "string") return;
+  const at = new DOMMatrix(from.transform);
+  const dx = (window.innerWidth - parseFloat(from.width)) / 2 - at.e;
+  if (Math.abs(dx) < window.innerWidth * 0.08) return; // (in the middle, or nearly: it just grows)
+  const morph = Number(fx.getTiming().duration) || 700;
+  const slide = Math.min(420, 220 + (Math.abs(dx) / window.innerWidth) * 400);
+  const total = slide + morph;
+  const mid = DOMMatrix.fromMatrix(at);
+  mid.e += dx;
+  fx.setKeyframes([
+    { ...from, offset: 0, easing: "cubic-bezier(0.3, 0, 0.75, 0.55)" }, // sets off at once, picking up speed
+    { ...from, transform: mid.toString(), offset: slide / total, easing: "cubic-bezier(0.2, 0.55, 0.25, 1)" }, // on through the middle, growing, then settling
+    { ...to, offset: 1 },
+  ]);
+  fx.updateTiming({ duration: total, easing: "linear" });
+  // everything else that ran on the morph's length (the pages' fade, the corners) runs as long
+  for (const a of all) if (a !== group && pseudo(a) && Math.abs(Number(a.effect?.getTiming().duration) - morph) < 1) a.effect?.updateTiming({ duration: total });
+}
 
 export function CaseRail({ items: given, back = true }: { items: Item[]; back?: boolean }) {
   const items = looped(given);
@@ -78,14 +113,10 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const glowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const draggedRef = useRef(false);
-  // which copy of each case carries its view-transition name (the one that was opened)
-  const [named, setNamed] = useState<Record<string, number>>({});
+  // the card that was opened: the only one that leaves the page as a picture of its own (it
+  // grows into the case); the rest of the row, bent edges and all, stays in the page and fades
+  const [opened, setOpened] = useState<string | null>(null);
   const keys = items.map((i) => `${i.key}:${i.video}`).join("|");
-
-  // back from a case: the other cards glide in again (only where the row is the board)
-  useLayoutEffect(() => {
-    if (back) boardBack();
-  }, [back]);
 
   // every case page is fetched ahead, so a click always finds it ready and the card can grow
   // straight into it (a page still loading can't take part in the morph)
@@ -123,12 +154,10 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
     const glide = new Glide(L.pitch, still.matches);
     glide.origin = L.origin;
     glide.position = glide.target = L.origin;
-    // back from a case: the row is where it was when the case was opened, so the film shrinks
-    // back into the very card it grew out of (the page is rebuilt on the way back)
-    if (back && keptHome !== null) {
-      glide.position = glide.target = L.origin + keptHome;
-      keptHome = null;
-    }
+    // back from a case: the row has the card the case was opened from in the middle, so the
+    // film shrinks back into the very card it grew out of (the page is rebuilt on the way back)
+    // (kept, not used up: the page can be laid out more than once on the way back)
+    if (back && keptHome !== null) glide.position = glide.target = L.origin + keptHome;
 
     /* ---- the drawn edges (only with real graphics hardware; otherwise plain cards) */
     let gl: EdgeGl | null = null;
@@ -138,6 +167,7 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
     let lastMask = "";
     const glOff = () => {
       glOn = false;
+      if (kept?.gl === gl) kept = null;
       gl?.dispose();
       gl = null;
       host.style.visibility = "hidden";
@@ -145,26 +175,28 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       mask(0, true);
     };
     const layoutGl = () => gl?.resize({ width: W, height: L.cardH * EDGE.heightFactor, cardW: L.cardW, cardH: L.cardH });
-    const startGl = async () => {
-      if (still.matches || typeof WebGL2RenderingContext === "undefined") return;
+    // each card's own video (its poster until the video has a frame)
+    const lives = videos.map((v) => () => (v && v.readyState >= 2 ? v : null));
+    const glKey = posters.join(" ");
+    const startGl = () => {
+      if (disposed || still.matches || typeof WebGL2RenderingContext === "undefined") return;
       try {
-        const made = createEdgeGl(
-          host,
-          // each card's own video (its poster until the video has a frame)
-          posters.map((poster, i) => ({ poster, live: () => (videos[i] && videos[i]!.readyState >= 2 ? videos[i] : null) })),
-          glOff,
-        );
-        gl = made;
+        // the home row's drawing is kept while a case is open, so coming back it's simply there
+        if (back && kept?.key === glKey) kept.gl.adopt(host, lives, glOff);
+        else {
+          if (back) kept?.gl.dispose();
+          const made = createEdgeGl(host, posters.map((poster, i) => ({ poster, live: lives[i] })), glOff);
+          if (back) kept = { key: glKey, gl: made };
+          gl = made;
+        }
+        gl = back ? kept!.gl : gl;
         layoutGl();
-        // wait (a little) for the pictures, so the edges never flash empty
-        const until = performance.now() + 2500;
-        while (!disposed && !made.ready && performance.now() < until) await new Promise((r) => setTimeout(r, 100));
-        if (disposed || gl !== made) return;
         glOn = true;
         host.style.visibility = "visible";
+        draw(performance.now());
         kick();
       } catch {
-        if (!disposed) glOff();
+        glOff();
       }
     };
 
@@ -240,7 +272,7 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
     /* ---- drifting by itself: after a second, slower under the pointer, paused while
        someone is using it, and only while it's on screen */
     const updateDrift = () => {
-      const on = !resting && !focused && !glide.dragging && visible && !document.hidden && !still.matches && opening < 0;
+      const on = !resting && !focused && !glide.dragging && !gliding && visible && !document.hidden && !still.matches && opening < 0;
       glide.drift(on, TUNE.drift * (hovered ? TUNE.driftHover : 1));
       playOnScreen();
       kick();
@@ -335,15 +367,48 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       updateDrift();
     };
 
-    /* ---- a case opens from this row: the row stops right where it is, the card is shown
-       whole (its fade into the edge taken off, its bent copy no longer drawn), so the page
-       grows straight out of it, from wherever it is, into the middle */
+    /* ---- a case opens from this row. A card off to the side: the row itself scrolls it to the
+       middle (the edges bending live all the way, as when you scroll it), and the case page is
+       asked for just before it gets there, so the card grows on the moment it arrives, never
+       stopping. A card in the middle grows at once. */
     let openT = 0;
+    let gliding = false;
+    let glideTweens: gsap.core.Animation[] = [];
     const open = (e: Event) => {
-      const index = (e as CustomEvent<number>).detail;
-      if (typeof index !== "number" || !cards[index]) return;
+      const { index, go } = (e as CustomEvent<{ index: number; go: () => void }>).detail;
+      if (!cards[index] || gliding || opening >= 0) return;
       glide.hold();
-      if (back) keptHome = glide.position - L.origin;
+      const off = around(index - glide.position, n);
+      if (Math.abs(off) < 0.08 || still.matches) {
+        hold(index);
+        go();
+        return;
+      }
+      gliding = true;
+      updateDrift();
+      const to = glide.position + off;
+      if (back) keptHome = to - L.origin; // (the way back lands with this card in the middle)
+      const p = { at: glide.position };
+      const duration = Math.min(0.55, 0.3 + Math.abs(off) * 0.2);
+      const LEAD = 0.13; // about how long the case page takes to be ready to grow
+      glideTweens = [gsap.to(p, {
+        at: to,
+        duration,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          glide.position = glide.target = p.at;
+          place();
+          draw(performance.now());
+        },
+        onComplete: () => {
+          gliding = false;
+          hold(index, false);
+        },
+      }), gsap.delayedCall(Math.max(0, duration - LEAD), go)];
+    };
+    const hold = (index: number, keep = true) => {
+      // the way back lands with this card right in the middle of the row
+      if (back && keep) keptHome = glide.position + around(index - glide.position, n) - L.origin;
       opening = index;
       lastMask = "";
       mask(zoneFor(inner, 0));
@@ -408,12 +473,15 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
 
     place();
     pause(1000);
-    const idle = window.setTimeout(startGl, 300); // the drawn edges wait until the page has settled
+    // the bent edges: the home row's are there from the first frame; the row at the end of a
+    // case page (far down, not seen yet) waits until the page transition has finished
+    const unwait = back ? (startGl(), () => {}) : afterMorph(startGl);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
-      window.clearTimeout(idle);
+      if (gliding) glideTweens.forEach((t) => t.kill()); // (left mid-scroll: the case isn't opened after all)
+      unwait();
       window.clearTimeout(wheelT);
       window.clearTimeout(resumeT);
       window.clearTimeout(openT);
@@ -439,7 +507,9 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       covers.forEach((el) => {
         if (el) el.style.maskImage = "";
       });
-      gl?.dispose();
+      // (the home row's drawing is kept for next time; another is freed, not mid-morph: that takes a while)
+      const made = gl;
+      if (made && kept?.gl !== made) afterMorph(() => made.dispose());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keys]);
@@ -455,17 +525,26 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
     e.preventDefault();
     const it = items[i];
     const card = cardRefs.current[i];
-    const v = card?.querySelector("video");
-    if (v) {
-      v.pause(); // the card holds the moment it was clicked; the case page's film carries on from it
-      noteTime(it.slug, v.currentTime);
-    }
-    flushSync(() => setNamed((m) => ({ ...m, [it.slug]: it.copy })));
-    railRef.current?.dispatchEvent(new CustomEvent("case-open-card", { detail: i }));
-    openCase(it.slug); // pushes the other cards away from this one
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    card?.classList.add("is-lifting");
-    window.setTimeout(() => router.push(it.href, { transitionTypes: ["nav-forward"] }), still ? 0 : 90);
+    // once the card lies flat in the middle (the row glides it there first if it's off to the
+    // side): it takes the case's name and grows straight into the page
+    const go = () => {
+      const v = card?.querySelector("video");
+      if (v) {
+        v.pause(); // the card holds the moment it was clicked; the case page's film carries on from it
+        noteTime(it.slug, v.currentTime);
+      }
+      flushSync(() => setOpened(it.key));
+      // the page it leaves (the row's bent edges and all) is its own picture that fades on the
+      // morph's curve (React's own picture of the old page comes out empty)
+      const page = card?.closest<HTMLElement>(".home-first") ?? card?.closest("main"); // (on the home page: the first screen, all that shows)
+      if (page) {
+        page.style.viewTransitionName = "page-out";
+        window.setTimeout(() => (page.style.viewTransitionName = ""), 1500);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) nextMorph(() => slideFirst(`case-${it.slug}`));
+      router.push(it.href, { transitionTypes: ["nav-forward"] });
+    };
+    railRef.current?.dispatchEvent(new CustomEvent("case-open-card", { detail: { index: i, go } }));
   };
 
   return (
@@ -482,7 +561,7 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
       ))}
       <div ref={glRef} className="case-rail-gl" aria-hidden="true" />
       {items.map((it, i) => {
-        const mine = (named[it.slug] ?? 0) === it.copy; // the copy that grows into the case page
+        const mine = opened === it.key; // the card that grows into the case page
         return (
           <div
             key={it.key}
@@ -494,10 +573,9 @@ export function CaseRail({ items: given, back = true }: { items: Item[]; back?: 
             aria-roledescription="slide"
             aria-label={`${(i % given.length) + 1} of ${given.length}`}
             aria-hidden={it.copy > 0 ? true : undefined}
-            data-push=""
-            data-case={mine ? it.slug : undefined}
+            data-case={it.slug}
           >
-            <ViewTransition name={mine ? `case-${it.slug}` : `case-${it.slug}-copy-${it.copy}`} share="case-morph" default="none">
+            <ViewTransition name={mine ? `case-${it.slug}` : `case-${it.slug}-${it.copy}`} share={mine ? "case-morph" : "none"} default="none">
               <Link
                 href={it.href}
                 className="case-rail-link"

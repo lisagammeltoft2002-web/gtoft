@@ -67,7 +67,7 @@ export function StudioFilm({ slug = "velory-studio", hero = false }: { slug?: st
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => e.contentRect.width && setS(Math.max(e.contentRect.width / W, e.contentRect.height / H)));
+    const ro = new ResizeObserver(([e]) => e.contentRect.width && setS(Math.min(e.contentRect.width / W, e.contentRect.height / H)) /* the whole scene always fits its container */);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

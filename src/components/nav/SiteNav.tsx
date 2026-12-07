@@ -1,5 +1,6 @@
 "use client";
 
+import { backHome } from "@/components/case/BackMorph";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -105,7 +106,14 @@ export function SiteNav() {
           <ul>
             {links.map((l, i) => (
               <li key={l.href} style={{ "--i": i } as React.CSSProperties}>
-                <Link href={l.href} aria-current={l.now ? "page" : undefined} onClick={close}>
+                <Link
+                  href={l.href}
+                  aria-current={l.now ? "page" : undefined}
+                  onClick={(e) => {
+                    close();
+                    if (l.href === "/" && backHome()) e.preventDefault(); // (back the way you came: the film zooms into its card)
+                  }}
+                >
                   {l.label}
                 </Link>
               </li>

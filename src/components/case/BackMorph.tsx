@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { returnTo } from "@/components/cases/boardMotion";
 
 /* Back from a case page (the browser's back button, a swipe, the keyboard) plays the way in
    backwards: the big film shrinks into its card in the case row, wherever that card is, the
-   page's colour fades back to the home page's, and the other cards glide in again.
+   page's colour fades back to the home page's.
 
    A browser back on its own isn't a transition: the router just swaps the pages. So this
    hears the back first (the Navigation API's "navigate" event, before anything changes),
@@ -30,7 +29,7 @@ const name = (el: HTMLElement | null, slug: string, on: boolean) => {
 };
 // the card in the row: the copy of this case nearest the middle of the window
 const card = (slug: string) =>
-  [...document.querySelectorAll<HTMLElement>(`.case-rail-card [data-case="${slug}"]`)]
+  [...document.querySelectorAll<HTMLElement>(`.case-rail-card[data-case="${slug}"]`)]
     .map((el) => ({ el, r: el.getBoundingClientRect() }))
     .filter(({ r }) => r.width > 0 && r.right > 0 && r.left < window.innerWidth)
     .sort((a, b) => Math.abs(a.r.left + a.r.width / 2 - window.innerWidth / 2) - Math.abs(b.r.left + b.r.width / 2 - window.innerWidth / 2))[0]?.el ?? null;
@@ -59,7 +58,6 @@ function onNavigate(e: Event) {
   if (!film || !r || r.width === 0 || r.bottom < 0) return; // (the film isn't on screen: an ordinary back)
   showing = null;
   name(film, slug, true);
-  returnTo(slug);
   const html = document.documentElement;
   html.classList.add("vt-back");
   // the back waits (it doesn't commit, so the router doesn't move) until the transition has its
@@ -99,4 +97,17 @@ export function BackMorph({ slug }: { slug: string }) {
     nav.addEventListener("navigate", onNavigate);
   }, [slug]);
   return null;
+}
+
+/** The menu's "Home" on a case page you came to from the home page: go back to it (the way
+    back zooms the film into its card, see above) instead of opening the home page anew.
+    Says whether it did. */
+export function backHome() {
+  type Nav = { entries: () => { url: string | null }[]; currentEntry: { index: number } | null };
+  const nav = (window as Window & { navigation?: Nav }).navigation;
+  const at = nav?.currentEntry?.index ?? -1;
+  const prev = at > 0 ? nav!.entries()[at - 1]?.url : null;
+  if (!showing || !location.pathname.startsWith("/work/") || !prev || new URL(prev).pathname !== "/" || new URL(prev).hash) return false;
+  history.back();
+  return true;
 }

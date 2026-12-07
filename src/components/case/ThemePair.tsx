@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { afterMorph } from "@/components/motion/afterMorph";
 import gsap from "gsap";
 
 /* One scene in both themes, with the switch from velory.com. Switching, the other theme spreads
@@ -28,6 +29,14 @@ export function ThemePair({ light, dark, alt, caption, free }: { light: string; 
 
   // the circle: from the switch, as big as needed to cover the whole picture
   useEffect(() => {
+    // (set up once any page transition has finished: it measures the page)
+    let undo: (() => void) | void;
+    const unwait = afterMorph(() => (undo = setup()));
+    return () => {
+      unwait();
+      undo?.();
+    };
+    function setup() {
     const frame = frameRef.current as Live | null, button = buttonRef.current;
     if (!frame || !button) return;
     const imgs = frame.querySelectorAll("img");
@@ -126,6 +135,7 @@ export function ThemePair({ light, dark, alt, caption, free }: { light: string; 
       tween?.kill();
       delete frame.edgeLive;
     };
+    }
   }, []);
 
   // each change of theme runs the circle

@@ -7,6 +7,9 @@ import { useEffect, useRef, useState } from "react";
    screen readers read it whole. It types when it first comes into view (or straight away with
    `now`). With reduced motion it shows whole. */
 
+// lines that have typed already: coming back to a page (the router shows it again) they're just there
+const typed = new Set<string>();
+
 type Props = { text: string; as?: "h1" | "h2" | "p"; className?: string; id?: string; now?: boolean; speed?: number };
 
 export function TypeLine({ text, as: Tag = "p", className, id, now = false, speed = 42 }: Props) {
@@ -15,7 +18,7 @@ export function TypeLine({ text, as: Tag = "p", className, id, now = false, spee
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || typed.has(text) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let timer = 0, raf = 0;
     // while the intro plays, the page is hidden: type only once it's in (see Intro)
     const root = document.documentElement;
@@ -32,6 +35,7 @@ export function TypeLine({ text, as: Tag = "p", className, id, now = false, spee
         const k = Math.min(text.length, Math.floor((t - t0) / speed));
         setN(k);
         if (k < text.length) raf = requestAnimationFrame(tick);
+        else typed.add(text);
       };
       raf = requestAnimationFrame(tick);
     };

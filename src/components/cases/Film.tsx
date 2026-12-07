@@ -118,6 +118,11 @@ export function useFilm(
       let first = { x: W / 2, y: H / 2, z: 1 };
       const [L, T, R, B] = CONTENT;
       const camEase = gsap.parseEase("power2.inOut");
+      // (quick setters, not a gsap.set per frame: seeking the film steps through many frames)
+      gsap.set(camEl, { transformOrigin: "0 0", force3D: false });
+      const camX = gsap.quickSetter(camEl, "x", "px"), camY = gsap.quickSetter(camEl, "y", "px");
+      const camZx = gsap.quickSetter(camEl, "scaleX"), camZy = gsap.quickSetter(camEl, "scaleY");
+      const curZx = gsap.quickSetter(cur, "scaleX"), curZy = gsap.quickSetter(cur, "scaleY");
       const apply = () => {
         const r = stage.getBoundingClientRect();
         if (!r.width || !r.height) return;
@@ -145,8 +150,12 @@ export function useFilm(
           const e = camEase(Math.min(1, (t - sh.at) / sh.dur)), to = fence(sh);
           c = { x: c.x + (to.x - c.x) * e, y: c.y + (to.y - c.y) * e, z: c.z * Math.pow(to.z / c.z, e) };
         }
-        gsap.set(camEl, { x: W / 2 - c.x * c.z, y: H / 2 - c.y * c.z, scale: c.z, transformOrigin: "0 0", force3D: false });
-        gsap.set(cur, { scale: 1 / c.z });
+        camX(W / 2 - c.x * c.z);
+        camY(H / 2 - c.y * c.z);
+        camZx(c.z);
+        camZy(c.z);
+        curZx(1 / c.z);
+        curZy(1 / c.z);
       };
       tl.eventCallback("onUpdate", apply);
       ro = new ResizeObserver(apply);
@@ -301,7 +310,7 @@ export function FilmStage({ children }: { children: React.ReactNode }) {
     const el = box.current;
     if (!el) return;
     // a page kept in the background measures 0 × 0: keep the last real size for when it's back
-    const ro = new ResizeObserver(([e]) => e.contentRect.width && setS(Math.max(e.contentRect.width / W, e.contentRect.height / H)));
+    const ro = new ResizeObserver(([e]) => e.contentRect.width && setS(Math.min(e.contentRect.width / W, e.contentRect.height / H)) /* the whole scene always fits its container */);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

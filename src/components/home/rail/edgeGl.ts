@@ -205,9 +205,10 @@ const sizeOf = (s: TexImageSource): [number, number] =>
 export function createEdgeGl(
   host: HTMLElement,
   pictures: Picture[],
-  onLost: () => void,
+  onLostFirst: () => void,
   tune: { flare?: number; span?: () => number; anchor?: "left" | "right" } = {},
 ) {
+  let onLost = onLostFirst;
   const flareBase = tune.flare ?? EDGE.flare; // a big single picture flares less than the row's cards
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -277,7 +278,7 @@ export function createEdgeGl(
     p.shownAt = s instanceof HTMLVideoElement ? s.currentTime : 0;
     return true;
   };
-  const pics = pictures.map((src) => {
+  const pics = pictures.map((src): Pic => {
     const p: Pic = { tex: texture(gl, gl.LINEAR), aspect: 1, ready: false, shownAt: -1 };
     if (typeof src === "function") p.live = src;
     else if (typeof src === "object") p.live = src.live;
@@ -310,6 +311,15 @@ export function createEdgeGl(
   canvas.addEventListener("webglcontextlost", lost);
 
   return {
+    /** the same row shown again (the home page coming back): its live pictures are the new
+        page's videos, and losing the context tells the new page */
+    adopt(next: HTMLElement, lives: Live[], lost: () => void) {
+      if (canvas.parentElement !== next) next.appendChild(canvas);
+      lives.forEach((l, i) => pics[i] && ((pics[i].live = l), (pics[i].shown = undefined)));
+      onLost = lost;
+      last = null;
+      dirty = true;
+    },
     get ready() {
       return pics.every((p) => p.ready);
     },
@@ -340,7 +350,7 @@ export function createEdgeGl(
       });
       for (const i of drawn) if (refresh(pics[i])) dirty = true;
 
-      born ??= f.now;
+      born ??= f.now - EDGE.introMs; // (no fade-in: the bend is simply there)
       const intro = f.now - born < EDGE.introMs;
       const same = last && last.zone === f.zone && last.speed === f.speed && last.skip === f.skip && last.centres.every((c, i) => c === f.centres[i]);
       if (same && !intro && !dirty) return;

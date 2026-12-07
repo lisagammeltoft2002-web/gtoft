@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import "./afterMorph"; // (installed first, so it sees every page transition)
 import Lenis from "lenis";
 import { gsap } from "gsap";
 

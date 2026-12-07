@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { EASE, gsap, reducedMotion, SplitText, useGSAP } from "@/components/motion/gsap";
+import { EASE, gsap, reducedMotion, SplitText, useMorphGSAP } from "@/components/motion/gsap";
 import { marked } from "./marks";
 
 /* How things arrive as you scroll, the way the best-made sites do it (GSAP + ScrollTrigger):
@@ -35,8 +35,7 @@ export function Reveal({
   ...rest
 }: { as?: Tag; className?: string; stagger?: boolean; fade?: boolean; children: React.ReactNode } & React.HTMLAttributes<HTMLElement>) {
   const ref = useRef<HTMLElement>(null);
-  useGSAP(
-    () => {
+  useMorphGSAP(() => {
       const el = ref.current;
       if (!el) return;
       gsap.set(el, { visibility: "visible" });
@@ -50,9 +49,7 @@ export function Reveal({
         stagger: 0.09,
         scrollTrigger: { trigger: el, start: START, once: true },
       });
-    },
-    { scope: ref },
-  );
+    }, ref);
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     <As ref={ref as any} data-reveal="" className={className} {...rest}>
@@ -63,8 +60,7 @@ export function Reveal({
 
 export function RevealWords({ text, as: As = "p", className = "" }: { text: string; as?: "p" | "h2" | "h3" | "span"; className?: string }) {
   const ref = useRef<HTMLElement>(null);
-  useGSAP(
-    () => {
+  useMorphGSAP(() => {
       const el = ref.current;
       if (!el) return;
       gsap.set(el, { visibility: "visible" });
@@ -89,9 +85,7 @@ export function RevealWords({ text, as: As = "p", className = "" }: { text: stri
           return tl;
         },
       });
-    },
-    { scope: ref },
-  );
+    }, ref);
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     <As ref={ref as any} data-reveal="" className={className}>

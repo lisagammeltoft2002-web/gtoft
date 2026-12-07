@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterMorph } from "@/components/motion/afterMorph";
 import { EDGE, createEdgeGl, type EdgeGl } from "@/components/home/rail/edgeGl";
 
 /* A picture that runs off one side of the window and bends there, the way the case row on
@@ -21,6 +22,15 @@ export function EdgeMedia({ side, children }: { side: "left" | "right"; children
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // (the WebGL starts once any page transition has finished: compiling it mid-morph stalls the morph)
+    let undo: (() => void) | void;
+    const unwait = afterMorph(() => (undo = setup()));
+    return () => {
+      unwait();
+      undo?.();
+    };
+
+    function setup() {
     const el = wrap.current, b = box.current, h = host.current;
     if (!el || !b || !h) return;
 
@@ -118,6 +128,7 @@ export function EdgeMedia({ side, children }: { side: "left" | "right"; children
       window.removeEventListener("resize", measure);
       off();
     };
+    }
   }, [side]);
 
   return (

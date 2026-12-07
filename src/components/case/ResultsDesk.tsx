@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { CountUp } from "./CountUp";
 import { passed } from "./Reveal";
-import { gsap, reducedMotion, useGSAP } from "@/components/motion/gsap";
+import { gsap, reducedMotion, useMorphGSAP } from "@/components/motion/gsap";
 
 /* The results, laid on the desk like the about-me cards on the home page: big white cards,
    each a little turned. When they come into view they're tossed down one after another,
@@ -24,8 +24,7 @@ export type DeskCard = { value: string; label: string };
 
 export function ResultsDesk({ cards }: { cards: DeskCard[] }) {
   const ref = useRef<HTMLUListElement>(null);
-  useGSAP(
-    () => {
+  useMorphGSAP(() => {
       const el = ref.current;
       if (!el || reducedMotion()) return;
       const items = gsap.utils.toArray<HTMLElement>(".desk-card", el);
@@ -48,9 +47,7 @@ export function ResultsDesk({ cards }: { cards: DeskCard[] }) {
           scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
         }),
       );
-    },
-    { scope: ref },
-  );
+    }, ref);
 
   return (
     <ul ref={ref} className="desk" style={{ "--n": cards.length } as React.CSSProperties}>

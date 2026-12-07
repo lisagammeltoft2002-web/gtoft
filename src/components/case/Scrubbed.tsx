@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, reducedMotion, useGSAP } from "@/components/motion/gsap";
+import { gsap, reducedMotion, useMorphGSAP } from "@/components/motion/gsap";
 
 /* Motion tied directly to the scroll (scrubbed): it moves exactly as far as you scroll, and
    back again when you scroll back. */
@@ -10,7 +10,7 @@ import { gsap, reducedMotion, useGSAP } from "@/components/motion/gsap";
     as the page moves up over it. Wraps nothing; it finds the hero on its page. */
 export function HeroSettle() {
   const ref = useRef<HTMLSpanElement>(null);
-  useGSAP(() => {
+  useMorphGSAP(() => {
     if (reducedMotion()) return;
     const stage = ref.current?.closest(".case-page")?.querySelector<HTMLElement>(".case-hero .film-stage");
     if (!stage) return;
@@ -29,16 +29,13 @@ export function HeroSettle() {
     sunflower on it turns with the scroll. */
 export function InsightMotion({ children, ...rest }: { children: React.ReactNode } & React.HTMLAttributes<HTMLElement>) {
   const ref = useRef<HTMLElement>(null);
-  useGSAP(
-    () => {
+  useMorphGSAP(() => {
       const el = ref.current;
       if (!el || reducedMotion()) return;
       gsap.fromTo(el, { scale: 0.9, borderRadius: 64 }, { scale: 1, borderRadius: 28, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 30%", scrub: true } });
       const sun = el.querySelector(".case-quote-sun");
       if (sun) gsap.fromTo(sun, { rotation: -140 }, { rotation: 140, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
-    },
-    { scope: ref },
-  );
+    }, ref);
   return (
     <figure ref={ref} {...rest}>
       {children}

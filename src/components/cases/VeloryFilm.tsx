@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- small pictures inside a scaled world, sized by the film */
+import { afterMorph } from "@/components/motion/afterMorph";
 import { pauseOnClick, registerFilm, takeFilm } from "./filmClock";
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
@@ -164,7 +165,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => e.contentRect.width && setS(Math.max(e.contentRect.width / W, e.contentRect.height / H)));
+    const ro = new ResizeObserver(([e]) => e.contentRect.width && setS(Math.min(e.contentRect.width / W, e.contentRect.height / H)) /* the whole scene always fits its container */);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -186,14 +187,15 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
     canvas.setAttribute("aria-hidden", "true"); // (decorative: the film is a picture of the change)
     water.appendChild(canvas);
     const pr = Math.min(4096 / CARD.width, C_REST.z * (root.clientWidth / W || 1) * Math.min(window.devicePixelRatio || 1, 2));
-    const gl = createWater(canvas, CARD.width, CARD.height, pr, vertex, fragment);
-    const oldTex = gl?.image(OLD), newTex = gl?.image(NEW);
+    // (made once any page transition has finished: compiling it mid-morph stalls the morph)
+    let gl: ReturnType<typeof createWater> = null;
+    let newTex: WebGLTexture | undefined;
     const frameCanvas = document.createElement("canvas");
     let frameTex: WebGLTexture | undefined;
     const fit = CARD.width / 1440; // (fitted to the width: nothing cut at the sides)
     const uniforms = {
-      uOld: oldTex!,
-      uNew: newTex!,
+      uOld: undefined as unknown as WebGLTexture,
+      uNew: undefined as unknown as WebGLTexture,
       uSize: [CARD.width, CARD.height] as [number, number],
       uC: [CLICK.x - CARD.left, CLICK.y - CARD.top] as [number, number],
       uFit: [1440 * fit, 888 * fit] as [number, number],
@@ -205,6 +207,14 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
       uniforms.uT = drop.t;
       gl?.draw(uniforms);
     };
+    const unwait = afterMorph(() => {
+      gl = createWater(canvas, CARD.width, CARD.height, pr, vertex, fragment);
+      if (!gl) return;
+      uniforms.uOld = gl.image(OLD)!;
+      newTex = gl.image(NEW)!;
+      uniforms.uNew = frameTex ?? newTex;
+      draw();
+    });
     const show = (el: HTMLElement, on: boolean) => gsap.set(el, { visibility: on ? "visible" : "hidden" });
 
     const ctx = gsap.context(() => {
@@ -218,9 +228,20 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
       /* the camera: the world point (x, y) in the middle of the view, at zoom z; the cursor
          keeps its size on screen whatever the zoom */
       const view = { ...C_REST };
+      // (quick setters: the camera moves every frame, and seeking the film to the card's moment
+      // steps through many of them; a gsap.set each time made a tween each time)
+      gsap.set(cam, { transformOrigin: "0 0" });
+      // ("scale" is a shorthand quick setters don't take: scaleX and scaleY)
+      const camX = gsap.quickSetter(cam, "x", "px"), camY = gsap.quickSetter(cam, "y", "px");
+      const camZx = gsap.quickSetter(cam, "scaleX"), camZy = gsap.quickSetter(cam, "scaleY");
+      const curZx = gsap.quickSetter(cursor, "scaleX"), curZy = gsap.quickSetter(cursor, "scaleY");
       const look = () => {
-        gsap.set(cam, { x: W / 2 - view.x * view.z, y: H / 2 - view.y * view.z, scale: view.z, transformOrigin: "0 0" });
-        gsap.set(cursor, { scale: 1 / view.z });
+        camX(W / 2 - view.x * view.z);
+        camY(H / 2 - view.y * view.z);
+        camZx(view.z);
+        camZy(view.z);
+        curZx(1 / view.z);
+        curZy(1 / view.z);
       };
       const shot = (from: Cam, to: Cam, at: number, duration: number, ease = "power2.inOut") =>
         tl.fromTo(view, { ...from }, { ...to, duration, ease, onUpdate: look }, at);
@@ -388,6 +409,7 @@ export function VeloryFilm({ slug = "velory-com", hero = false }: { slug?: strin
       };
     }, root);
     return () => {
+      unwait();
       ctx.revert();
       gl?.dispose();
       canvas.remove();
