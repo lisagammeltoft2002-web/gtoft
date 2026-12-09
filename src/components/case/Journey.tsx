@@ -18,8 +18,10 @@ export function Journey({ steps }: { steps: { label: string; note: string; shape
             </Later>
           </div>
           <div className="case-step-words">
-            <StepNum n={i + 1} className="case-step-num" />
-            <h3>{s.label}</h3>
+            <div className="step-head">
+              <StepNum n={i + 1} />
+              <h3>{s.label}</h3>
+            </div>
             <p>{s.note}</p>
           </div>
         </li>

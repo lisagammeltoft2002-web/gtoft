@@ -174,8 +174,10 @@ function SalesMap({ map }: { map: NonNullable<CaseStudy["salesMap"]> }) {
           <li key={st.call} className="case-tile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={st.image.src} alt={st.image.alt} width={960} height={600} loading="lazy" />
-            <StepNum n={i + 1} className="case-num" />
-            <p className="case-tile-title">{st.call}</p>
+            <div className="step-head">
+              <StepNum n={i + 1} />
+              <p className="case-tile-title">{st.call}</p>
+            </div>
             <p className="case-tile-text">{marked(st.page)}</p>
           </li>
         ))}
@@ -197,8 +199,10 @@ function Decisions({ decisions }: { decisions: CaseStudy["decisions"] }) {
           {withMedia.map((d, i) => (
             <Split key={d.title} media={d.image!} side={i % 2 ? "left" : "right"}>
               <div className="case-text">
-                <StepNum n={decisions.indexOf(d) + 1} className="case-num" />
-                <RevealWords as="h3" className="case-h3" text={d.title} />
+                <div className="step-head">
+                  <StepNum n={decisions.indexOf(d) + 1} />
+                  <RevealWords as="h3" className="case-h3" text={d.title} />
+                </div>
                 <Reveal>
                   <p className="case-p">{marked(d.body)}</p>
                 </Reveal>
@@ -211,8 +215,10 @@ function Decisions({ decisions }: { decisions: CaseStudy["decisions"] }) {
         <Reveal as="ul" className="case-tiles case-plain" stagger style={{ "--n": plain.length } as React.CSSProperties}>
           {plain.map((d) => (
             <li key={d.title} className="case-tile case-tile-text-only">
-              <StepNum n={decisions.indexOf(d) + 1} className="case-num" />
-              <h3 className="case-h3">{d.title}</h3>
+              <div className="step-head">
+                <StepNum n={decisions.indexOf(d) + 1} />
+                <h3 className="case-h3">{d.title}</h3>
+              </div>
               <p className="case-p">{marked(d.body)}</p>
             </li>
           ))}

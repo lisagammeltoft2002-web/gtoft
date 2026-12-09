@@ -17,7 +17,9 @@ export const site = {
   email: "gammeltoftlisa@gmail.com",
   linkedin: "https://www.linkedin.com/in/lisa-gammeltoft-8b6932178/",
   github: "https://github.com/lisagammeltoft2002-web",
-  cv: "/cv.pdf", // TODO: public/cv.pdf is still a placeholder; replace it with the real CV
+  cv: "/lisa-gammeltoft-cv.pdf", // made from the /cv page: `npm run cv:pdf` while the dev server runs
+  phone: "+46 70 152 88 09",
+  portfolio: "https://gtoft.vercel.app",
   year: 2026,
   status: "Open to roles at UX and creative studios",
   portrait: { src: "/images/portrait.jpg", alt: "Lisa Gammeltoft by the water in Stockholm" },
@@ -169,6 +171,72 @@ export const about = {
     { src: "/images/make-crochet.jpg", alt: "Crochet I made" },
     { src: "/images/make-sewing.jpg", alt: "Clothes I sewed" },
   ],
+};
+
+/* The CV (/cv, and the sheet that opens over any page). One page, one column, plain headings,
+   so people and hiring software read it the same way. Every line is a true fact from the case
+   studies or from Lisa (2026-12-09); ==marks== are the key phrases, in the shiny blue. */
+export const cvPage = {
+  /* who it's for (Lisa 2026-12-09): agencies building sites and features for clients, and
+     brands that sell real things. One identity, the portfolio's own; each fact said once */
+  headline: "Product & Design Engineer",
+  promise: "I design digital products people understand, and I build them.",
+  location: "Stockholm, Sweden",
+  summary:
+    "I design digital products people understand, then build them myself: from research and UX to the live, finished result, with the brand consistent everywhere it shows up. Trained as a UX designer at Hyper Island, with a background in psychology and behaviour.",
+  experience: [
+    {
+      org: "Velory",
+      role: "Product & Design Engineer",
+      when: "Oct 2024 – present",
+      note: "Intern turned Product & Design Engineer. Velory runs companies’ IT in one portal.",
+      points: [
+        {
+          title: "Redesigned and built velory.com",
+          text: "Rebuilt the site around Velory’s new buyers, IT admins, and took it from interviews with sales and admins to a live site ==in four months==. I ==designed every page and built it myself==, in Webflow with my own React components.",
+        },
+        {
+          title: "Created Velory Studio, the company’s marketing hub",
+          text: "Colleagues type one sentence and get a banner, deck or one‑pager, kept on-brand by the rules and guidelines I set. ==40+ people== use it, and a banner now takes ==one minute instead of five==.",
+        },
+        {
+          title: "Designed the journeys in Velory’s IT portal",
+          text: "Shaped the user journeys, UX and UI together with product and development, including Actionable Insights, which turns licences nobody uses ==into savings==.",
+        },
+        {
+          title: "Own all of Velory’s sales and marketing design",
+          text: "==Every banner, one‑pager and deck== the sales and marketing teams use is designed by me, so the brand looks the same wherever a customer meets it.",
+        },
+      ],
+    },
+  ],
+  education: [
+    { org: "Hyper Island", role: "UX Designer", when: "2023 – 2025", note: "UX Designer programme. Client projects in teams, ending with my internship at Velory." },
+  ],
+  skills: [
+    { label: "Design", items: ["UX research", "User journeys", "UI design", "Design systems", "Graphic design"] },
+    { label: "Build", items: ["Next.js", "React", "Webflow", "HTML & CSS"] },
+    { label: "Tools", items: ["Figma", "Claude Code", "GitHub", "Illustrator"] },
+  ],
+  languages: [
+    { label: "English", value: "Fluent" },
+    { label: "Swedish", value: "Fluent" },
+    { label: "Italian", value: "Basic" },
+  ],
+  beyond:
+    "I make things by hand: pottery, crochet, rug tufting, painting and sewing my own clothes. I’ve lived in Australia and competed at the cheerleading world championships.",
+  labels: {
+    profile: "Profile",
+    experience: "Experience",
+    education: "Education",
+    skills: "Skills",
+    languages: "Languages",
+    beyond: "Beyond work",
+    contact: "Contact",
+    download: "Download PDF",
+    close: "Close",
+    open: "CV",
+  },
 };
 
 /* the words every case page shares (headings, links), so none are written into the page code */

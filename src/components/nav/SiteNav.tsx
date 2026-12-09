@@ -121,9 +121,14 @@ export function SiteNav() {
           </ul>
           <ul className="site-menu-out">
             <li style={{ "--i": links.length } as React.CSSProperties}>
-              <a href={`mailto:${site.email}`}>Email</a>
+              <a href="/cv" data-cv="" aria-haspopup="dialog" onClick={close}>
+                CV
+              </a>
             </li>
             <li style={{ "--i": links.length + 1 } as React.CSSProperties}>
+              <a href={`mailto:${site.email}`}>Email</a>
+            </li>
+            <li style={{ "--i": links.length + 2 } as React.CSSProperties}>
               <a href={site.linkedin} target="_blank" rel="noreferrer">
                 LinkedIn <span aria-hidden="true">↗</span>
               </a>

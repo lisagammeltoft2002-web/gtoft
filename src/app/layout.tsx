@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google";
 import { contact, site } from "@/content/site";
 import { SunFooter } from "@/components/home/SunFooter";
 import { SiteNav } from "@/components/nav/SiteNav";
+import { CvViewer } from "@/components/cv/CvViewer";
 import { Intro } from "@/components/Intro";
 import { INTRO_DECIDE } from "@/components/introDecide";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -37,7 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteNav />
         {children}
         {/* every page ends with the sunflower footer */}
-        <SunFooter title={contact.title} email={site.email} linkedin={site.linkedin} cv={site.cv} name={site.name} year={site.year} />
+        <SunFooter title={contact.title} email={site.email} linkedin={site.linkedin} cv="/cv" name={site.name} year={site.year} />
+        {/* the CV, opened over any page from a data-cv link */}
+        <CvViewer />
       </body>
     </html>
   );

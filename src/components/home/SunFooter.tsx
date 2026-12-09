@@ -344,7 +344,7 @@ export function SunFooter({ title, email, linkedin, cv, name, year }: { title: s
             copy it */}
         <ul className="sun-icons">
           <li>
-            <a data-magnetic="" className="sun-icon" href={cv} target="_blank" rel="noreferrer" aria-label="CV (opens in a new tab)">
+            <a data-magnetic="" data-cv="" aria-haspopup="dialog" className="sun-icon" href={cv} aria-label="CV">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
                 <path d="M14 3v5h5M9 13h6M9 17h4" />
